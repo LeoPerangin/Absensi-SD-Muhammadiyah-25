@@ -27,17 +27,21 @@ class GuruController extends BaseController
         $aturan       = $aturanModel->getActive();
         $absenHariIni = $absensiModel->getTodayByGuru((int) $guru['id_guru'], $today);
         $isPiketPagi  = $piketModel->isPiketPagi((int) $guru['id_guru'], $hariIni);
+        $jadwalPiketSaya = $piketModel->getByGuru((int) $guru['id_guru']);
+        $piketHariIni = array_values(array_filter($jadwalPiketSaya, static fn ($p) => ($p['hari'] ?? '') === $hariIni));
         $rekapBulan   = $absensiModel->getMonthlySummaryByGuru((int) $guru['id_guru'], (int) date('n'), (int) date('Y'));
 
         return view('guru/beranda', [
-            'title'        => 'Beranda Guru — Absensi SD Muhammadiyah 25',
-            'activeNav'    => 'beranda',
-            'guru'         => $guru,
-            'aturan'       => $aturan,
-            'absenHariIni' => $absenHariIni,
-            'isPiketPagi'  => $isPiketPagi,
-            'rekapBulan'   => $rekapBulan,
-            'tanggalLabel' => format_tanggal_id($today, true),
+            'title'           => 'Beranda Guru — Absensi SD Muhammadiyah 25',
+            'activeNav'       => 'beranda',
+            'guru'            => $guru,
+            'aturan'          => $aturan,
+            'absenHariIni'    => $absenHariIni,
+            'isPiketPagi'     => $isPiketPagi,
+            'piketHariIni'    => $piketHariIni,
+            'jadwalPiketSaya' => $jadwalPiketSaya,
+            'rekapBulan'      => $rekapBulan,
+            'tanggalLabel'    => format_tanggal_id($today, true),
         ]);
     }
 
@@ -133,29 +137,37 @@ class GuruController extends BaseController
             ]);
         }
 
-        // Validasi wajah (face descriptor Euclidean distance jika tersedia)
-        $skorWajah = 95.0;
+        // Validasi wajah (wajib descriptor 128-dimensi dari face-api.js)
         $submittedDescriptor = $payload['descriptor'] ?? null;
+        if (! is_array($submittedDescriptor) || count($submittedDescriptor) !== 128) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'status'    => 'error',
+                'message'   => 'Data wajah tidak terdeteksi. Pastikan wajah terlihat jelas di kamera.',
+                'csrf_hash' => csrf_hash(),
+            ]);
+        }
 
-        if (is_array($submittedDescriptor) && count($submittedDescriptor) === 128) {
-            if (! empty($guru['face_descriptor'])) {
-                $stored = json_decode($guru['face_descriptor'], true);
-                if (is_array($stored) && count($stored) === 128) {
-                    $dist = $this->euclideanDistance($stored, $submittedDescriptor);
-                    if ($dist > 0.6) {
-                        return $this->response->setStatusCode(422)->setJSON([
-                            'status'  => 'error',
-                            'message' => 'Wajah tidak cocok dengan data yang terdaftar. Silakan coba lagi dengan pencahayaan cukup.',
-                        ]);
-                    }
-                    $skorWajah = round(max(0, min(100, (1 - $dist) * 100)), 2);
+        $submittedDescriptor = array_map('floatval', $submittedDescriptor);
+        $skorWajah           = 95.0;
+
+        if (! empty($guru['face_descriptor'])) {
+            $stored = json_decode($guru['face_descriptor'], true);
+            if (is_array($stored) && count($stored) === 128) {
+                $dist = $this->euclideanDistance($stored, $submittedDescriptor);
+                if ($dist > 0.6) {
+                    return $this->response->setStatusCode(422)->setJSON([
+                        'status'    => 'error',
+                        'message'   => 'Wajah tidak cocok dengan data yang terdaftar. Silakan coba lagi dengan pencahayaan cukup.',
+                        'csrf_hash' => csrf_hash(),
+                    ]);
                 }
-            } else {
-                // Daftarkan descriptor otomatis pada absensi pertama
-                $guruModel->update((int) $guru['id_guru'], [
-                    'face_descriptor' => json_encode($submittedDescriptor),
-                ]);
+                $skorWajah = round(max(0, min(100, (1 - $dist) * 100)), 2);
             }
+        } else {
+            // Daftarkan descriptor otomatis pada absensi pertama
+            $guruModel->update((int) $guru['id_guru'], [
+                'face_descriptor' => json_encode($submittedDescriptor),
+            ]);
         }
 
         // Simpan foto capture jika dikirim (base64 data URL)
@@ -211,14 +223,18 @@ class GuruController extends BaseController
             return $guru;
         }
 
-        $tab = $this->request->getGet('tab') === 'izin' ? 'izin' : 'riwayat';
+        $tab    = $this->request->getGet('tab') === 'izin' ? 'izin' : 'riwayat';
+        $dari   = trim((string) $this->request->getGet('dari'));
+        $sampai = trim((string) $this->request->getGet('sampai'));
 
         return view('guru/riwayat', [
             'title'     => 'Riwayat dan Izin — Absensi SD Muhammadiyah 25',
             'activeNav' => 'riwayat',
             'activeTab' => $tab,
+            'dari'      => $dari,
+            'sampai'    => $sampai,
             'guru'      => $guru,
-            'riwayat'   => (new AbsensiModel())->getRiwayatByGuru((int) $guru['id_guru'], 40),
+            'riwayat'   => (new AbsensiModel())->getRiwayatByGuru((int) $guru['id_guru'], 60, $dari, $sampai),
             'pengajuan' => (new PengajuanIzinModel())->getByGuru((int) $guru['id_guru']),
         ]);
     }
@@ -329,23 +345,25 @@ class GuruController extends BaseController
 
         $payload    = $this->request->getJSON(true) ?: $this->request->getPost();
         $descriptor = $payload['descriptor'] ?? null;
-        $fotoPath   = $this->saveBase64Image($payload['foto_wajah'] ?? null, 'wajah', 'wajah_' . $guru['id_guru'] . '_' . date('Ymd_His'));
 
-        $updateData = [];
-        if (is_array($descriptor) && count($descriptor) === 128) {
-            $updateData['face_descriptor'] = json_encode($descriptor);
-        } elseif (empty($guru['face_descriptor'])) {
-            // Fallback descriptor placeholder jika kamera tanpa face-api weights
-            $updateData['face_descriptor'] = json_encode(array_fill(0, 128, 0.01));
+        if (! is_array($descriptor) || count($descriptor) !== 128) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'status'    => 'error',
+                'message'   => 'Wajah tidak terdeteksi dengan jelas. Posisikan wajah di dalam bingkai lalu coba lagi.',
+                'csrf_hash' => csrf_hash(),
+            ]);
         }
+
+        $fotoPath   = $this->saveBase64Image($payload['foto_wajah'] ?? null, 'wajah', 'wajah_' . $guru['id_guru'] . '_' . date('Ymd_His'));
+        $updateData = [
+            'face_descriptor' => json_encode(array_map('floatval', $descriptor)),
+        ];
 
         if ($fotoPath !== null) {
             $updateData['foto_wajah'] = $fotoPath;
         }
 
-        if (! empty($updateData)) {
-            (new GuruModel())->update((int) $guru['id_guru'], $updateData);
-        }
+        (new GuruModel())->update((int) $guru['id_guru'], $updateData);
 
         try {
             catat_audit('Daftar Wajah', 'Guru', "{$guru['nama_lengkap']} mendaftarkan data wajah");
@@ -454,5 +472,41 @@ class GuruController extends BaseController
         file_put_contents($dir . '/' . $filename, $binary);
 
         return $folder . '/' . $filename;
+    }
+
+    public function lampiranForm()
+    {
+        $guru = $this->requireGuru();
+        if (! is_array($guru)) {
+            return $guru;
+        }
+        return view('guru/lampiran_form', [
+            'title'    => 'Upload Lampiran',
+            'activeNav'=> 'absen',
+            'guru'     => $guru,
+        ]);
+    }
+
+    // New method: upload lampiran (contoh surat izin)
+    public function uploadLampiran()
+    {
+        $file = $this->request->getFile('lampiran');
+        if (! $file || ! $file->isValid()) {
+            return $this->response->setStatusCode(400)->setJSON([
+                'status'  => 'error',
+                'message' => 'Tidak ada file lampiran atau file tidak valid.',
+            ]);
+        }
+        $targetDir = WRITEPATH . 'uploads' . DIRECTORY_SEPARATOR . 'lampiran';
+        if (! is_dir($targetDir)) {
+            mkdir($targetDir, 0755, true);
+        }
+        $newName = $file->getRandomName();
+        $file->move($targetDir, $newName);
+        return $this->response->setJSON([
+            'status'   => 'success',
+            'filename' => $newName,
+            'message'  => 'Lampiran berhasil diunggah.',
+        ]);
     }
 }

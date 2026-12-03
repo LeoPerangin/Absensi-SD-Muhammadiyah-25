@@ -25,6 +25,26 @@
 
     <!-- Panel 5: Riwayat Kehadiran -->
     <section id="panel-riwayat" style="<?= $activeTab === 'riwayat' ? '' : 'display:none;' ?>">
+        <form action="<?= base_url('guru/riwayat') ?>" method="get" class="sdm-card" style="padding:12px;">
+            <input type="hidden" name="tab" value="riwayat">
+            <div class="sdm-time-grid" style="margin-bottom:8px;">
+                <div>
+                    <label for="dari" class="sdm-label" style="font-size:11px;">Dari tanggal</label>
+                    <input type="date" id="dari" name="dari" class="sdm-input" value="<?= esc($dari ?? '') ?>">
+                </div>
+                <div>
+                    <label for="sampai" class="sdm-label" style="font-size:11px;">Sampai tanggal</label>
+                    <input type="date" id="sampai" name="sampai" class="sdm-input" value="<?= esc($sampai ?? '') ?>">
+                </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button type="submit" class="sdm-btn-primary" style="height:36px; font-size:12.5px;">Filter</button>
+                <?php if (! empty($dari) || ! empty($sampai)): ?>
+                    <a href="<?= base_url('guru/riwayat') ?>" class="sdm-btn-soft-green" style="height:36px; font-size:12.5px; padding:0 14px;">Reset</a>
+                <?php endif; ?>
+            </div>
+        </form>
+
         <div class="sdm-card">
             <?php if (empty($riwayat)): ?>
                 <p style="text-align:center; font-size:13px; color:var(--sdm-muted); margin:16px 0;">
@@ -99,6 +119,11 @@
                                 <?= esc($p['jenis']) ?> &bull; <?= esc(format_tanggal_pendek($p['tanggal_mulai'])) ?>
                             </div>
                             <div class="sdm-item-sub"><?= esc($p['alasan']) ?></div>
+                            <?php if (! empty($p['lampiran'])): ?>
+                                <div style="margin-top:4px;">
+                                    <a href="<?= base_url('guru/lampiran/' . urlencode($p['lampiran'])) ?>" target="_blank" style="font-size:11.5px; color:var(--sdm-green); font-weight:600; text-decoration:underline;">Lihat lampiran</a>
+                                </div>
+                            <?php endif; ?>
                         </div>
                         <span class="sdm-pill <?= esc(badge_status_class($p['status_persetujuan'])) ?>">
                             <?= esc($p['status_persetujuan']) ?>

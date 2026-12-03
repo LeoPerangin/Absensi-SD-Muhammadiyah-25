@@ -39,12 +39,19 @@ class AbsensiModel extends Model
     }
 
     /**
-     * Riwayat absensi guru (terbaru dulu).
+     * Riwayat absensi guru (terbaru dulu), opsional filter rentang tanggal.
      */
-    public function getRiwayatByGuru(int $idGuru, int $limit = 30): array
+    public function getRiwayatByGuru(int $idGuru, int $limit = 40, ?string $dari = null, ?string $sampai = null): array
     {
-        return $this->where('id_guru', $idGuru)
-            ->orderBy('tanggal', 'DESC')
+        $builder = $this->where('id_guru', $idGuru);
+        if ($dari !== null && $dari !== '') {
+            $builder->where('tanggal >=', $dari);
+        }
+        if ($sampai !== null && $sampai !== '') {
+            $builder->where('tanggal <=', $sampai);
+        }
+
+        return $builder->orderBy('tanggal', 'DESC')
             ->limit($limit)
             ->findAll();
     }
@@ -95,15 +102,22 @@ class AbsensiModel extends Model
     }
 
     /**
-     * Rekap bulanan seluruh guru untuk halaman Rekap & Export.
+     * Rekap bulanan seluruh guru untuk halaman Rekap & Export, opsional filter nama/NIP.
      */
-    public function getMonthlyRecapAll(int $month, int $year): array
+    public function getMonthlyRecapAll(int $month, int $year, string $search = ''): array
     {
-        $gurus = $this->db->table('guru')
+        $guruBuilder = $this->db->table('guru')
             ->select('id_guru, nip, nama_lengkap, jabatan')
-            ->orderBy('nama_lengkap', 'ASC')
-            ->get()
-            ->getResultArray();
+            ->orderBy('nama_lengkap', 'ASC');
+
+        if ($search !== '') {
+            $guruBuilder->groupStart()
+                ->like('nama_lengkap', $search)
+                ->orLike('nip', $search)
+                ->groupEnd();
+        }
+
+        $gurus = $guruBuilder->get()->getResultArray();
 
         [$startDate, $endDate] = $this->monthDateRange($month, $year);
 

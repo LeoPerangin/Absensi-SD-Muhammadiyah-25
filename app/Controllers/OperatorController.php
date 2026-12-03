@@ -303,7 +303,8 @@ class OperatorController extends BaseController
 
     public function persetujuan()
     {
-        $tab     = $this->request->getGet('tab') === 'koreksi' ? 'koreksi' : 'izin';
+        $tabGet  = (string) $this->request->getGet('tab');
+        $tab     = in_array($tabGet, ['koreksi', 'audit'], true) ? $tabGet : 'izin';
         $tanggal = (string) ($this->request->getGet('tanggal') ?: date('Y-m-d'));
 
         return view('operator/persetujuan', [
@@ -313,6 +314,7 @@ class OperatorController extends BaseController
             'tanggal'      => $tanggal,
             'pengajuan'    => (new PengajuanIzinModel())->getAllWithGuru(),
             'guruStatuses' => (new AbsensiModel())->getDailyTeacherStatuses($tanggal),
+            'auditLogs'    => (new AuditLogModel())->getLatestWithUser(50),
         ]);
     }
 
@@ -545,8 +547,9 @@ class OperatorController extends BaseController
 
     private function buildRecapData(int $month, int $year): array
     {
+        $search       = trim((string) $this->request->getGet('q'));
         $absensiModel = new AbsensiModel();
-        $rekap        = $absensiModel->getMonthlyRecapAll($month, $year);
+        $rekap        = $absensiModel->getMonthlyRecapAll($month, $year, $search);
         $totalGuru    = count($rekap);
         $chart        = $absensiModel->getWeeklyAttendanceChart($month, $year, $totalGuru);
 
@@ -566,6 +569,7 @@ class OperatorController extends BaseController
         return [
             'month'      => $month,
             'year'       => $year,
+            'search'     => $search,
             'bulanLabel' => format_bulan_tahun($month, $year),
             'prevMonth'  => $prevMonth,
             'prevYear'   => $prevYear,

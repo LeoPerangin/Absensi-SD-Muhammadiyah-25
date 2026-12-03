@@ -102,7 +102,14 @@ const App = {
             },
             body: JSON.stringify(body),
         });
-        return res.json();
+
+        const data = await res.json();
+        const nextCsrf = data?.csrf_hash || res.headers.get('X-CSRF-TOKEN');
+        if (nextCsrf) {
+            const meta = document.querySelector('meta[name="X-CSRF-TOKEN"]');
+            if (meta) meta.setAttribute('content', nextCsrf);
+        }
+        return data;
     },
 
     openModal(id) {

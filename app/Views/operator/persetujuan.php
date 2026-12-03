@@ -16,6 +16,7 @@
     <div class="sdm-segment">
         <button type="button" class="sdm-segment-btn <?= $activeTab === 'izin' ? 'active' : '' ?>" data-panel="panel-izin">Izin / Sakit</button>
         <button type="button" class="sdm-segment-btn <?= $activeTab === 'koreksi' ? 'active' : '' ?>" data-panel="panel-koreksi">Koreksi absen</button>
+        <button type="button" class="sdm-segment-btn <?= $activeTab === 'audit' ? 'active' : '' ?>" data-panel="panel-audit">Audit Log</button>
     </div>
 
     <!-- Tab 1: Persetujuan Izin / Sakit -->
@@ -45,6 +46,9 @@
 
                     <p style="font-size:12.5px; color:var(--sdm-muted); margin:0 0 12px;">
                         Alasan: <?= esc($p['alasan']) ?>
+                        <?php if (! empty($p['lampiran'])): ?>
+                            <br><a href="<?= base_url('operator/lampiran/' . urlencode($p['lampiran'])) ?>" target="_blank" style="color:var(--sdm-green); font-weight:600; text-decoration:underline;">Lihat lampiran</a>
+                        <?php endif; ?>
                     </p>
 
                     <?php if ($p['status_persetujuan'] === 'Menunggu'): ?>
@@ -107,6 +111,32 @@
             <?php endforeach; ?>
         </div>
     </section>
+
+    <!-- Tab 3: Audit Log Aktivitas (FR-10) -->
+    <section id="panel-audit" style="<?= $activeTab === 'audit' ? '' : 'display:none;' ?>">
+        <div class="sdm-card">
+            <div class="sdm-card-header">
+                <h2 class="sdm-card-title">Log aktivitas sistem</h2>
+            </div>
+            <?php if (empty($auditLogs)): ?>
+                <p style="font-size:12.5px; color:var(--sdm-muted); margin:8px 0;">Belum ada catatan aktivitas.</p>
+            <?php else: ?>
+                <?php foreach ($auditLogs as $log): ?>
+                    <div class="sdm-list-item">
+                        <div style="min-width:0;">
+                            <div class="sdm-item-title"><?= esc($log['aksi'] ?? '-') ?> &bull; <?= esc($log['modul'] ?? '-') ?></div>
+                            <div class="sdm-item-sub">
+                                <?= esc($log['username'] ?? 'Sistem') ?> &bull; <?= esc($log['detail_perubahan'] ?? '-') ?>
+                            </div>
+                        </div>
+                        <span style="font-size:11px; color:var(--sdm-muted); white-space:nowrap;">
+                            <?= esc(substr((string) ($log['waktu'] ?? ''), 0, 16)) ?>
+                        </span>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
+    </section>
 </main>
 
 <!-- Modal Koreksi Absensi -->
@@ -157,6 +187,7 @@ document.querySelectorAll('.sdm-segment-btn[data-panel]').forEach((btn) => {
         btn.classList.add('active');
         document.getElementById('panel-izin').style.display    = btn.dataset.panel === 'panel-izin' ? '' : 'none';
         document.getElementById('panel-koreksi').style.display = btn.dataset.panel === 'panel-koreksi' ? '' : 'none';
+        document.getElementById('panel-audit').style.display   = btn.dataset.panel === 'panel-audit' ? '' : 'none';
     });
 });
 

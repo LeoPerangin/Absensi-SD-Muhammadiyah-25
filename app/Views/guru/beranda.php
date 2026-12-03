@@ -81,6 +81,33 @@ $batasMasuk    = $isPiketPagi
         <?php endif; ?>
     </div>
 
+    <div class="sdm-section-label">Jadwal piket saya (FR-12)</div>
+    <div class="sdm-card" style="padding:12px 14px; margin-bottom:14px;">
+        <?php if (! empty($piketHariIni)): ?>
+            <div style="font-size:12.5px; font-weight:700; color:var(--sdm-green); margin-bottom:6px;">
+                Tugas hari ini:
+                <?php
+                $labels = array_map(static fn ($p) => ($p['jenis_piket'] ?? '') === 'piket_pagi' ? 'Piket Pagi Gerbang' : 'Piket Istirahat Tangga', $piketHariIni);
+                echo esc(implode(', ', $labels));
+                ?>
+            </div>
+        <?php else: ?>
+            <div style="font-size:12.5px; color:var(--sdm-muted); margin-bottom:6px;">Hari ini tidak ada jadwal piket.</div>
+        <?php endif; ?>
+
+        <?php if (! empty($jadwalPiketSaya)): ?>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                <?php foreach ($jadwalPiketSaya as $jp): ?>
+                    <span class="sdm-pill <?= ($jp['jenis_piket'] ?? '') === 'piket_pagi' ? 'sdm-pill-amber' : 'sdm-pill-blue' ?>">
+                        <?= esc($jp['hari']) ?>: <?= ($jp['jenis_piket'] ?? '') === 'piket_pagi' ? 'Pagi' : 'Istirahat' ?>
+                    </span>
+                <?php endforeach; ?>
+            </div>
+        <?php else: ?>
+            <div style="font-size:12px; color:var(--sdm-muted);">Belum ada jadwal piket mingguan.</div>
+        <?php endif; ?>
+    </div>
+
     <div class="sdm-section-label">Rekap bulan ini</div>
     <div class="sdm-stat-grid">
         <div class="sdm-stat-box sdm-stat-green">

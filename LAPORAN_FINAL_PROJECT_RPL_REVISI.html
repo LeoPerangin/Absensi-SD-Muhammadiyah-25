@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Laporan Final Project — Rekayasa Perangkat Lunak</title>
+<style>
+@page { size: A4 portrait; margin: 2.2cm 2cm 2.2cm 2.4cm; }
+body { font-family: "Times New Roman", Georgia, serif; font-size: 11.5pt; line-height: 1.5; color: #111; margin: 0; }
+.cover { text-align: center; padding-top: 30px; page-break-after: always; }
+.cover h1 { font-size: 16pt; margin: 4px 0; }
+.cover .sub { font-size: 13pt; font-weight: bold; margin: 42px 0 8px; line-height: 1.4; }
+.cover .app { font-size: 12pt; margin-bottom: 52px; }
+.cover .authors { display: inline-block; text-align: left; margin: 16px auto 72px; line-height: 1.75; }
+.cover .inst { font-size: 12pt; font-weight: bold; line-height: 1.6; margin-top: 40px; }
+h2 { color: #1F4E79; font-size: 13.5pt; margin: 18px 0 10px; border-bottom: 1.5px solid #D9E2F3; padding-bottom: 4px; }
+h2.page-break { page-break-before: always; }
+h3 { color: #2E75B6; font-size: 12pt; margin: 14px 0 6px; }
+p { margin: 0 0 8px; text-align: justify; }
+p.caption { text-align: center; font-size: 10pt; color: #333; margin: 4px 0 16px; }
+ul, ol { margin: 4px 0 10px 22px; padding: 0; }
+li { margin-bottom: 4px; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 9.8pt; page-break-inside: auto; }
+tr { page-break-inside: avoid; }
+th, td { border: 1px solid #666; padding: 5px 8px; vertical-align: top; text-align: left; }
+th { background-color: #D9E2F3; font-weight: bold; }
+code { font-family: Consolas, monospace; font-size: 9.5pt; background: #F4F6F8; padding: 1px 4px; border-radius: 3px; }
+pre.code-block { font-family: Consolas, monospace; font-size: 8.8pt; background: #F7F9FB; border: 1px solid #CBD5E1; padding: 10px; white-space: pre-wrap; page-break-inside: avoid; }
+.diagram-img-wrap { text-align: center; margin: 12px 0 4px; padding: 8px; border: 1px solid #E2E8F0; background: #fff; page-break-inside: avoid; }
+</style>
+</head>
+<body>
+<div class="cover">
+    <p style="font-weight:bold; font-size:13.5pt; margin-bottom:4px; text-align:center;">LAPORAN FINAL PROJECT</p>
+    <h1>MATA KULIAH REKAYASA PERANGKAT LUNAK</h1>
+    <div class="sub">PERANCANGAN DAN IMPLEMENTASI SISTEM INFORMASI ABSENSI GURU BERBASIS WEB DENGAN VERIFIKASI GEOFENCING DAN PENGENALAN WAJAH</div>
+    <div class="app">Sistem Informasi Absensi Guru SD Muhammadiyah 25 Medan</div>
+    <p style="text-align:center; margin-bottom:6px;">Disusun oleh:<br><strong>Kelompok — Program Studi D4 TRPL</strong></p>
+    <div class="authors">
+        1. Leo Sahaputra Perangin Angin – 2405181041 (Ketua)<br>
+        2. Afidah Hafizah Lubis – 2405181121<br>
+        3. Muhammad Hafitz Maulana – 240518101<br>
+        4. Rio Widha Wijaya – 2405181101<br>
+        5. Fikri Alkhairie Kaseamo Berutu – 2405181096
+    </div>
+    <div class="inst">
+        PROGRAM STUDI D4 TEKNOLOGI REKAYASA PERANGKAT LUNAK<br>
+        JURUSAN TEKNIK KOMPUTER DAN INFORMATIKA<br>
+        POLITEKNIK NEGERI MEDAN<br>
+        2026
+    </div>
+</div>
+<h2>IDENTITAS PROJECT</h2>
+<table><thead><tr><th>Komponen</th><th>Keterangan</th></tr></thead><tbody><tr><td>Judul project</td><td>Perancangan dan Implementasi Sistem Informasi Absensi Guru Berbasis Web dengan Verifikasi Geofencing dan Pengenalan Wajah pada SD Muhammadiyah 25 Medan</td></tr><tr><td>Nama aplikasi</td><td>Sistem Informasi Absensi Guru SD Muhammadiyah 25 Medan</td></tr><tr><td>Objek/studi kasus</td><td>SD Muhammadiyah 25 Medan</td></tr><tr><td>Lokasi objek</td><td>Kota Medan, Sumatera Utara <em>(simulasi uji geofencing: Gg. Susuk 5, Jl. Abdul Hakim, Medan Selayang, Kota Medan)</em></td></tr><tr><td>Kelompok</td><td>Kelompok Leo Sahaputra Perangin Angin dkk. — Prodi D4 TRPL</td></tr><tr><td>Periode pengerjaan</td><td>November – Desember 2026</td></tr><tr><td>Metode pengembangan</td><td>Iterative / Incremental (berbasis tahapan SDLC: Analisis SRS, Perancangan UML &amp; ERD, Implementasi, dan Pengujian Black-Box)</td></tr><tr><td>Teknologi</td><td>PHP 8.2.12, CodeIgniter 4.7.0, MariaDB 10.4.32 (MySQLi), HTML5/CSS3/JavaScript, <code>face-api.js</code>, HTML5 Geolocation API, Dompdf 3.1, PhpSpreadsheet 5.12</td></tr></tbody></table>
+<h2>RINGKASAN EKSEKUTIF</h2>
+<p>Pencatatan kehadiran guru secara manual di SD Muhammadiyah 25 Medan menimbulkan berbagai kendala, antara lain risiko kesalahan rekapitulasi, sulitnya membedakan batas keterlambatan antara guru yang bertugas piket pagi (maksimal pukul 06.45 WIB) dan guru non-piket (maksimal pukul 07.00 WIB), serta lambatnya penyusunan laporan bulanan dan tahunan bagi Kepala Sekolah. Proyek ini bertujuan merancang dan membangun Sistem Informasi Absensi Guru berbasis web yang terpusat, akurat, dan responsif untuk perangkat ponsel maupun desktop.</p>
+<p>Pengembangan dilakukan secara iteratif melalui tahapan analisis kebutuhan (<em>Software Requirements Specification</em>), perancangan UML dan ERD, implementasi menggunakan framework CodeIgniter 4.7.0 dan basis data MariaDB 10.4.32, serta pengujian <em>Black-Box</em>. Fitur utama yang berhasil diimplementasikan mencakup autentikasi berbasis peran (Operator, Guru, dan Kepala Sekolah dengan hak baca-saja), pencatatan kehadiran guru menggunakan verifikasi lokasi GPS (<em>geofencing</em> radius sekolah) dan pengenalan wajah (<code>face-api.js</code> 128-dimensi), penentuan status keterlambatan otomatis berdasarkan jadwal piket pagi/istirahat Senin–Sabtu (12 guru sesuai jadwal resmi TP 2026/2027), pengajuan izin/sakit beserta unggah lampiran, koreksi absensi dengan pencatatan <em>audit log</em>, serta rekapitulasi kehadiran mingguan, bulanan, dan tahunan yang dapat diekspor ke format PDF dan Excel.</p>
+<p>Hasil pengujian <em>Black-Box</em> terhadap 14 skenario fungsional menunjukkan tingkat keberhasilan 100% (14 <em>Pass</em>, 0 <em>Fail</em>) setelah perbaikan 6 temuan bug selama proses pengembangan. Sistem dinilai layak digunakan sebagai pengganti absensi manual di lingkungan sekolah.</p>
+<p><strong>Kata kunci:</strong> Sistem Informasi Absensi, CodeIgniter 4, Geofencing, Pengenalan Wajah, Jadwal Piket Guru.</p>
+<h2>DAFTAR ISI</h2>
+<ul>
+<li>IDENTITAS PROJECT</li>
+<li>RINGKASAN EKSEKUTIF</li>
+<li>DAFTAR GAMBAR</li>
+<li>DAFTAR TABEL</li>
+<li>BAB I PENDAHULUAN</li>
+<li>1.1 Latar Belakang</li>
+<li>1.2 Identifikasi Masalah</li>
+<li>1.3 Rumusan Masalah</li>
+<li>1.4 Tujuan Project</li>
+<li>1.5 Manfaat Project</li>
+<li>1.6 Ruang Lingkup dan Batasan</li>
+<li>1.7 Metode Pengembangan Perangkat Lunak</li>
+<li>1.8 Sistematika Penulisan</li>
+<li>BAB II ANALISIS KEBUTUHAN PERANGKAT LUNAK</li>
+<li>2.1 Gambaran Umum Objek dan Proses Bisnis</li>
+<li>2.2 Teknik Pengumpulan Kebutuhan</li>
+<li>2.3 Analisis Proses Berjalan (<em>As-Is</em>)</li>
+<li>2.4 Permasalahan dan Kebutuhan Pengguna</li>
+<li>2.5 Identifikasi Aktor</li>
+<li>2.6 Kebutuhan Fungsional</li>
+<li>2.7 Kebutuhan Nonfungsional</li>
+<li>2.8 Aturan Bisnis dan Batasan Sistem</li>
+<li>2.9 Spesifikasi Kebutuhan Perangkat Lunak (SRS)</li>
+<li>BAB III PERANCANGAN PERANGKAT LUNAK</li>
+<li>3.1 Gambaran Solusi yang Diusulkan (<em>To-Be</em>)</li>
+<li>3.2 Use Case Diagram</li>
+<li>3.3 Deskripsi Use Case</li>
+<li>3.4 Activity Diagram</li>
+<li>3.5 Sequence Diagram</li>
+<li>3.6 Class Diagram</li>
+<li>3.7 Perancangan Basis Data dan ERD</li>
+<li>3.8 Perancangan Arsitektur Perangkat Lunak</li>
+<li>3.9 Perancangan Komponen dan Modul</li>
+<li>3.10 Perancangan Antarmuka (UI/UX)</li>
+<li>3.11 Traceability Kebutuhan ke Desain</li>
+<li>BAB IV IMPLEMENTASI PERANGKAT LUNAK</li>
+<li>4.1 Lingkungan Pengembangan</li>
+<li>4.2 Struktur Proyek dan Source Code</li>
+<li>4.3 Implementasi Basis Data</li>
+<li>4.4 Implementasi Fitur</li>
+<li>4.5 Implementasi Keamanan dan Validasi</li>
+<li>4.6 Kesesuaian Implementasi dengan Rancangan</li>
+<li>BAB V PENGUJIAN DAN EVALUASI</li>
+<li>5.1 Strategi Pengujian</li>
+<li>5.2 Black Box Testing</li>
+<li>5.3 Ringkasan Hasil Pengujian</li>
+<li>5.4 Temuan Bug dan Perbaikan</li>
+<li>5.5 Evaluasi terhadap Kebutuhan</li>
+<li>5.6 Keterbatasan Sistem</li>
+<li>BAB VI PENUTUP</li>
+<li>6.1 Kesimpulan</li>
+<li>6.2 Saran Pengembangan</li>
+<li>DAFTAR PUSTAKA</li>
+<li>LAMPIRAN</li>
+</ul>
+<h2>DAFTAR GAMBAR</h2>
+<ul>
+<li>Gambar 2.1 Flowchart Proses Berjalan (<em>As-Is</em>) Absensi Manual</li>
+<li>Gambar 3.1 Use Case Diagram Sistem Informasi Absensi Guru</li>
+<li>Gambar 3.2 Activity Diagram Pencatatan Kehadiran Guru</li>
+<li>Gambar 3.3 Sequence Diagram Login dan Catat Kehadiran (GPS &amp; Wajah)</li>
+<li>Gambar 3.4 Class Diagram Sistem Informasi Absensi Guru</li>
+<li>Gambar 3.5 Entity Relationship Diagram (ERD)</li>
+<li>Gambar 3.6 Diagram Arsitektur Tiga Lapis (MVC CodeIgniter 4)</li>
+</ul>
+<h2>DAFTAR TABEL</h2>
+<ul>
+<li>Tabel 1.1 Identifikasi Masalah dan Dampaknya</li>
+<li>Tabel 2.1 Teknik Pengumpulan Kebutuhan</li>
+<li>Tabel 2.2 Identifikasi Aktor Sistem</li>
+<li>Tabel 2.3 Kebutuhan Fungsional Sistem (FR-01 s.d. FR-14)</li>
+<li>Tabel 2.4 Kebutuhan Nonfungsional Sistem (NFR-01 s.d. NFR-05)</li>
+<li>Tabel 3.1 Deskripsi Use Case Utama</li>
+<li>Tabel 3.2 Perancangan Tabel Basis Data</li>
+<li>Tabel 3.3 Perancangan Komponen dan Modul</li>
+<li>Tabel 3.4 Matriks Traceability Kebutuhan ke Desain</li>
+<li>Tabel 4.1 Lingkungan Pengembangan</li>
+<li>Tabel 4.2 Daftar Implementasi Fitur Sistem</li>
+<li>Tabel 5.1 Hasil Pengujian Black-Box</li>
+<li>Tabel 5.2 Ringkasan Hasil Pengujian</li>
+<li>Tabel 5.3 Temuan Bug dan Perbaikan</li>
+<li>Tabel L.1 Format Logbook Mingguan</li>
+<li>Tabel L.2 Pembagian Tugas dan Kontribusi Anggota</li>
+</ul>
+<h2 class="page-break">BAB I PENDAHULUAN</h2>
+<h3>1.1 Latar Belakang</h3>
+<p>Pengelolaan kehadiran tenaga pendidik merupakan komponen penting dalam menjamin kedisiplinan dan kelancaran kegiatan belajar mengajar di tingkat sekolah dasar. Di SD Muhammadiyah 25 Medan, terdapat aturan jadwal kehadiran yang bervariasi setiap harinya dari Senin hingga Sabtu sesuai dokumen <em>Jadwal Piket Guru SD Muhammadiyah 25 Medan Tahun Pelajaran 2026/2027</em> (tertanggal 21 Juli 2026, ditandatangani Kepala Sekolah Lidya Zahara, S.Pd). Guru yang bertugas piket pagi di gerbang depan wajib hadir paling lambat pukul 06.45 WIB, sedangkan guru yang tidak bertugas piket pagi wajib hadir paling lambat pukul 07.00 WIB.</p>
+<p>Pencatatan kehadiran yang masih dilakukan secara manual pada buku presensi menimbulkan sejumlah permasalahan operasional. Operator sekolah harus memeriksa kesesuaian jam datang setiap guru terhadap jadwal piket harian secara manual, merekapitulasi data bulanan satu per satu, dan menyimpan surat izin/sakit secara fisik yang rentan tercecer. Di sisi lain, Kepala Sekolah memerlukan akses cepat terhadap laporan rekapitulasi kehadiran secara berkala tanpa risiko mengubah data operasional.</p>
+<p>Oleh karena itu, diperlukan sebuah Sistem Informasi Absensi Guru berbasis web yang mengotomatisasi pencatatan kehadiran dengan waktu server, memastikan kehadiran benar-benar dilakukan di lingkungan sekolah melalui validasi lokasi GPS (<em>geofencing</em>) dan verifikasi biometrik wajah (<code>face-api.js</code>), serta menyediakan rekapitulasi otomatis mingguan, bulanan, dan tahunan yang dapat diekspor ke PDF dan Excel.</p>
+<h3>1.2 Identifikasi Masalah</h3>
+<p><strong>Tabel 1.1 Identifikasi Masalah dan Dampaknya</strong></p>
+<table><thead><tr><th>No.</th><th>Permasalahan</th><th>Dampak</th></tr></thead><tbody><tr><td>1</td><td>Pencatatan kehadiran guru masih dilakukan secara manual pada lembar kertas.</td><td>Rentan terjadi manipulasi jam datang, tulisan tidak terbaca, serta berkas fisik mudah rusak atau hilang.</td></tr><tr><td>2</td><td>Penentuan keterlambatan bergantung pada jadwal piket pagi (06.45 WIB) dan non-piket (07.00 WIB) yang berbeda tiap hari.</td><td>Operator kesulitan memeriksa keterlambatan secara akurat setiap hari sehingga rawan terjadi kesalahan klasifikasi status <em>Hadir</em> vs <em>Terlambat</em>.</td></tr><tr><td>3</td><td>Pengajuan izin/sakit dan berkas lampiran belum terintegrasi dengan data absensi.</td><td>Proses persetujuan dan sinkronisasi status izin/sakit ke rekap kehadiran memakan waktu lama dan tidak memiliki jejak perubahan (<em>audit log</em>).</td></tr><tr><td>4</td><td>Penyusunan rekap mingguan, bulanan, dan tahunan masih dilakukan secara manual.</td><td>Keterlambatan pelaporan kepada Kepala Sekolah dan tingginya beban kerja administratif operator.</td></tr></tbody></table>
+<h3>1.3 Rumusan Masalah</h3>
+<ol>
+<li>Bagaimana merancang dan membangun sistem absensi guru berbasis web yang mampu mencatat kehadiran secara akurat berdasarkan jadwal piket harian dan waktu server?</li>
+<li>Bagaimana memastikan bahwa absensi guru hanya dapat dilakukan di lingkungan sekolah serta oleh guru yang bersangkutan?</li>
+<li>Bagaimana menyediakan pengelolaan izin/sakit, koreksi absensi berjejak (<em>audit log</em>), pembatasan hak akses Kepala Sekolah (baca-saja), serta rekapitulasi laporan mingguan, bulanan, dan tahunan dalam format PDF dan Excel?</li>
+</ol>
+<h3>1.4 Tujuan Project</h3>
+<ol>
+<li>Membangun Sistem Informasi Absensi Guru SD Muhammadiyah 25 Medan berbasis web yang responsif menggunakan CodeIgniter 4 dan MariaDB.</li>
+<li>Menerapkan penentuan status kehadiran otomatis (<em>Hadir</em>/<em>Terlambat</em>) sesuai jadwal piket pagi (06.45 WIB) dan jadwal normal (07.00 WIB) untuk 12 guru resmi sesuai jadwal piket TP 2026/2027.</li>
+<li>Menerapkan validasi lokasi berbasis GPS (<em>geofencing</em> radius sekolah) dan verifikasi pengenalan wajah berbasis <code>face-api.js</code> pada proses absensi masuk.</li>
+<li>Menyediakan modul pengajuan izin/sakit dengan lampiran, persetujuan dan koreksi oleh Operator yang tercatat di <em>audit log</em>, serta laporan rekapitulasi mingguan, bulanan, dan tahunan dalam format PDF dan Excel yang dapat dipantau secara baca-saja oleh Kepala Sekolah.</li>
+</ol>
+<h3>1.5 Manfaat Project</h3>
+<ul>
+<li><strong>Bagi Guru:</strong> Mempermudah pencatatan kehadiran langsung dari ponsel/browser maksimal dalam beberapa klik, melihat jadwal piket pribadi, melihat riwayat kehadiran dengan filter tanggal, serta mengajukan izin/sakit beserta lampiran surat secara daring.</li>
+<li><strong>Bagi Operator Sekolah:</strong> Mengurangi beban rekapitulasi manual, mempermudah pengelolaan data guru dan jadwal piket, menyediakan kontrol persetujuan izin dan koreksi absensi yang tercatat pada <em>audit log</em>, serta menghasilkan laporan PDF/Excel secara instan.</li>
+<li><strong>Bagi Kepala Sekolah:</strong> Memperoleh transparansi pemantauan kehadiran harian dan rekapitulasi mingguan/bulanan/tahunan secara <em>real-time</em> dengan hak akses baca-saja yang aman.</li>
+<li><strong>Bagi Mahasiswa:</strong> Menerapkan prinsip Rekayasa Perangkat Lunak secara utuh mulai dari analisis kebutuhan (SRS), pemodelan UML/ERD, implementasi aplikasi web modern, hingga pengujian <em>Black-Box</em>.</li>
+</ul>
+<h3>1.6 Ruang Lingkup dan Batasan</h3>
+<p><strong>Termasuk dalam ruang lingkup versi ini:</strong></p>
+<ul>
+<li>Autentikasi (login/logout) dan otorisasi berbasis 3 peran: <strong>Operator</strong>, <strong>Guru</strong>, dan <strong>Kepala Sekolah</strong> (baca-saja).</li>
+<li>Pengelolaan data akun &amp; profil guru, jadwal piket pagi &amp; istirahat tangga (Senin–Sabtu), serta pengaturan aturan jam masuk, toleransi, dan koordinat <em>geofencing</em> sekolah.</li>
+<li>Pencatatan absensi masuk guru (maksimal 1 kali per hari) menggunakan waktu server, validasi GPS (<em>geofencing</em> Haversine), dan verifikasi wajah (<code>face-api.js</code> 128-dimensi).</li>
+<li>Pengajuan izin/sakit oleh guru lengkap dengan unggah lampiran (JPG/PNG/PDF maks. 2 MB), persetujuan/penolakan serta koreksi absensi oleh Operator, dan pencatatan <em>audit log</em>.</li>
+<li>Riwayat kehadiran pribadi (dengan filter rentang tanggal) serta rekapitulasi <strong>mingguan, bulanan, dan tahunan</strong> disertai filter nama/NIP dan ekspor <strong>PDF</strong> serta <strong>Excel (.xlsx)</strong>.</li>
+</ul>
+<p><strong>Di luar ruang lingkup versi ini:</strong></p>
+<ul>
+<li>Absensi pulang (sesuai kesepakatan pengguna, difokuskan pada absensi masuk dan lampiran).</li>
+<li>Integrasi mesin <em>fingerprint</em> fisik, sistem penggajian (<em>payroll</em>), notifikasi WhatsApp otomatis, serta pencatatan pengawasan shalat duha/dzuhur.</li>
+</ul>
+<h3>1.7 Metode Pengembangan Perangkat Lunak</h3>
+<p>Proyek dikembangkan menggunakan pendekatan <strong>Iterative / Incremental SDLC</strong> yang dibagi dalam empat fase terstruktur:</p>
+<ol>
+<li><strong>Fase Analisis Kebutuhan:</strong> Penyusunan dokumen <em>Software Requirements Specification</em> (SRS) berdasarkan dokumen jadwal piket resmi dan studi kebutuhan operasional sekolah.</li>
+<li><strong>Fase Perancangan:</strong> Pemodelan sistem menggunakan UML (<em>Use Case</em>, <em>Activity</em>, <em>Sequence</em>, <em>Class Diagram</em>), perancangan basis data relasional (ERD), dan perancangan antarmuka <em>mobile-first</em>.</li>
+<li><strong>Fase Implementasi Bertahap:</strong> Pengembangan modul inti (autentikasi, data guru, jadwal piket, absensi, izin, laporan) dilanjutkan iterasi penambahan fitur validasi <em>geofencing</em>, <code>face-api.js</code>, unggah/unduh lampiran, pembatasan baca-saja Kepala Sekolah, sinkronisasi 12 guru jadwal piket resmi, serta rekap mingguan/bulanan/tahunan.</li>
+<li><strong>Fase Pengujian dan Evaluasi:</strong> Verifikasi sintaks, pengujian <em>Black-Box</em> end-to-end seluruh endpoint peran pada lingkungan lokal, dan perbaikan bug yang ditemukan.</li>
+</ol>
+<p>Alasan pemilihan metode iteratif adalah fleksibilitasnya untuk mengakomodasi penyempurnaan kebutuhan dari pemangku kepentingan (seperti penambahan <em>geofencing</em>, <code>face-api.js</code>, dan rekap mingguan/tahunan) tanpa merombak arsitektur dasar.</p>
+<h3>1.8 Sistematika Penulisan</h3>
+<ul>
+<li><strong>BAB I PENDAHULUAN:</strong> Latar belakang, identifikasi masalah, rumusan masalah, tujuan, manfaat, ruang lingkup, metode pengembangan, dan sistematika penulisan.</li>
+<li><strong>BAB II ANALISIS KEBUTUHAN PERANGKAT LUNAK:</strong> Gambaran umum objek, teknik pengumpulan kebutuhan, proses berjalan (<em>As-Is</em>), aktor, kebutuhan fungsional dan nonfungsional, serta aturan bisnis.</li>
+<li><strong>BAB III PERANCANGAN PERANGKAT LUNAK:</strong> Solusi usulan (<em>To-Be</em>), diagram UML, perancangan basis data (ERD), arsitektur MVC, modul, antarmuka UI/UX, dan matriks <em>traceability</em>.</li>
+<li><strong>BAB IV IMPLEMENTASI PERANGKAT LUNAK:</strong> Lingkungan pengembangan, struktur kode, implementasi basis data, fitur, keamanan, dan kesesuaian terhadap rancangan.</li>
+<li><strong>BAB V PENGUJIAN DAN EVALUASI:</strong> Strategi uji, tabel <em>Black-Box Testing</em>, ringkasan hasil, temuan bug dan perbaikan, evaluasi kebutuhan, serta keterbatasan sistem.</li>
+<li><strong>BAB VI PENUTUP:</strong> Kesimpulan dan saran pengembangan lanjutan.</li>
+</ul>
+<h2 class="page-break">BAB II ANALISIS KEBUTUHAN PERANGKAT LUNAK</h2>
+<h3>2.1 Gambaran Umum Objek dan Proses Bisnis</h3>
+<p>SD Muhammadiyah 25 Medan merupakan lembaga pendidikan tingkat sekolah dasar di Kota Medan yang menjalankan hari kerja <strong>Senin hingga Sabtu</strong>. Proses bisnis presensi melibatkan tiga pihak utama: <strong>Guru</strong> yang melaksanakan tugas mengajar serta piket pagi/istirahat, <strong>Operator Sekolah</strong> yang mengelola administrasi kepegawaian, jadwal piket, izin, koreksi absensi, dan laporan, serta <strong>Kepala Sekolah</strong> (Lidya Zahara, S.Pd) yang memantau tingkat kedisiplinan guru melalui rekapitulasi laporan.</p>
+<h3>2.2 Teknik Pengumpulan Kebutuhan</h3>
+<p>Sesuai catatan validasi pada dokumen SRS, pengumpulan kebutuhan dilakukan melalui <strong>analisis dokumen resmi sekolah</strong> dan <strong>diskusi penyelarasan kebutuhan proyek</strong>. Tidak dibuat data wawancara fiktif; parameter kebijakan yang belum dikonfirmasi langsung ke sekolah ditandai sebagai asumsi terukur yang dapat dikonfigurasi melalui menu Pengaturan Operator.</p>
+<p><strong>Tabel 2.1 Teknik Pengumpulan Kebutuhan</strong></p>
+<table><thead><tr><th>Teknik</th><th>Tanggal</th><th>Narasumber/Objek</th><th>Temuan Utama</th></tr></thead><tbody><tr><td>Analisis Dokumen</td><td>21 Juli 2026 <em>(tanggal dokumen)</em> / Nov 2026 <em>(analisis)</em></td><td>Dokumen <em>Jadwal Piket Guru SD Muhammadiyah 25 Medan TP 2026/2027</em></td><td>Ditetapkan 12 guru pada jadwal piket Senin–Sabtu, terbagi atas Piket Pagi di Gerbang Depan (batas 06.45 WIB, 4 guru/hari) dan Piket Istirahat di Tangga (2 guru/hari, tidak mengubah batas datang). Guru non-piket datang maksimal 07.00 WIB.</td></tr><tr><td>Analisis Proposal &amp; SRS</td><td>November 2026</td><td>Dokumen Proposal &amp; SRS Minggu ke-2</td><td>Kebutuhan inti mencakup 3 peran (Operator, Guru, Kepsek baca-saja), 12 kebutuhan fungsional (FR-01 s.d. FR-12), audit log, serta ekspor PDF/Excel.</td></tr><tr><td>Evaluasi Iteratif Pemangku Kepentingan</td><td>Nov – Des 2026</td><td>Pengujian Prototipe &amp; Kebutuhan Tambahan</td><td>Penambahan validasi lokasi sekolah (<em>geofencing</em> GPS), verifikasi wajah (<code>face-api.js</code>), unggah/unduh lampiran izin, dan dukungan rekap Mingguan, Bulanan, serta Tahunan.</td></tr></tbody></table>
+<h3>2.3 Analisis Proses Berjalan (<em>As-Is</em>)</h3>
+<p>Pada kondisi berjalan sebelum sistem diterapkan, guru datang ke sekolah dan menandatangani buku kehadiran manual. Pada akhir bulan, Operator menyalin data dari buku absensi ke lembar kerja, mencocokkan secara manual dengan jadwal piket, dan menyusun laporan bagi Kepala Sekolah.</p>
+<div class="diagram-img-wrap"><img src="laporan_gambar/gambar_2_1_flowchart_as_is.png" alt="Gambar 2.1 Flowchart Proses Berjalan (As-Is) Absensi Manual" style="max-width:100%; max-height:14.5cm; width:auto; height:auto;"></div>
+<p class="caption"><em>Gambar 2.1 Flowchart Proses Berjalan (As-Is) Absensi Manual</em></p>
+<h3>2.4 Permasalahan dan Kebutuhan Pengguna</h3>
+<ul>
+<li><strong>Guru</strong> membutuhkan cara absensi cepat melalui perangkat pribadi yang otomatis membaca status piket hari berjalan, serta riwayat kehadiran dan pengajuan izin daring.</li>
+<li><strong>Operator Sekolah</strong> membutuhkan kontrol penuh atas data guru, jadwal piket, validasi pengajuan izin, koreksi absensi yang tercatat pada <em>audit log</em>, pengaturan aturan jam/lokasi, dan rekap otomatis.</li>
+<li><strong>Kepala Sekolah</strong> membutuhkan tampilan ringkasan dan laporan rekap mingguan/bulanan/tahunan secara baca-saja tanpa tombol ubah atau hapus.</li>
+</ul>
+<h3>2.5 Identifikasi Aktor</h3>
+<p><strong>Tabel 2.2 Identifikasi Aktor Sistem</strong></p>
+<table><thead><tr><th>Aktor</th><th>Deskripsi</th><th>Tanggung Jawab / Hak Akses</th></tr></thead><tbody><tr><td><strong>Operator</strong></td><td>Staf administrasi sekolah (tidak ada peran Admin terpisah).</td><td>Akses penuh: kelola akun &amp; data guru, jadwal piket, aturan absensi &amp; geofence, setujui/tolak izin, koreksi absensi, lihat lampiran &amp; audit log, rekap &amp; ekspor laporan.</td></tr><tr><td><strong>Guru</strong></td><td>Tenaga pendidik SD Muhammadiyah 25 Medan.</td><td>Akses data pribadi: daftar wajah, cek lokasi &amp; catat kehadiran (maks. 1x/hari), lihat jadwal piket pribadi, lihat riwayat dengan filter tanggal, ajukan izin/sakit + lampiran, ubah kata sandi.</td></tr><tr><td><strong>Kepala Sekolah</strong></td><td>Pimpinan sekolah (pemantau kedisiplinan).</td><td>Akses <strong>baca-saja</strong>: melihat ringkasan harian, rekap mingguan/bulanan/tahunan, serta mencetak/mengekspor laporan PDF/Excel tanpa hak ubah/hapus.</td></tr></tbody></table>
+<h3>2.6 Kebutuhan Fungsional</h3>
+<p><strong>Tabel 2.3 Kebutuhan Fungsional Sistem</strong></p>
+<table><thead><tr><th>ID</th><th>Kebutuhan Fungsional</th><th>Aktor</th><th>Prioritas</th></tr></thead><tbody><tr><td>FR-01</td><td>Sistem menyediakan login dan logout serta membatasi akses halaman berdasarkan peran pengguna.</td><td>Semua</td><td>Must</td></tr><tr><td>FR-02</td><td>Operator dapat menambah, mengubah, mereset data wajah, menonaktifkan, dan menghapus akun/data guru.</td><td>Operator</td><td>Must</td></tr><tr><td>FR-03</td><td>Guru dapat mencatat kehadiran masuk (maksimal 1 kali per hari) dengan penentuan batas datang otomatis dari jadwal piket hari itu (06.45 piket pagi / 07.00 non-piket).</td><td>Guru</td><td>Must</td></tr><tr><td>FR-04</td><td>Guru dapat mengajukan izin/sakit beserta alasan dan berkas lampiran (JPG/PNG/PDF maks. 2 MB).</td><td>Guru</td><td>Should</td></tr><tr><td>FR-05</td><td>Operator dapat memeriksa, menyetujui/menolak pengajuan izin (otomatis sinkron ke tabel absensi), dan mengoreksi catatan absensi dengan pencatatan audit log.</td><td>Operator</td><td>Must</td></tr><tr><td>FR-06</td><td>Sistem menampilkan riwayat kehadiran pribadi (filter rentang tanggal) dan rekap kehadiran (filter periode mingguan/bulanan/tahunan dan pencarian nama/NIP guru).</td><td>Guru, Operator, Kepsek</td><td>Must</td></tr><tr><td>FR-07</td><td>Sistem dapat mengekspor laporan rekapitulasi ke format PDF dan Excel (<code>.xlsx</code>) sesuai periode dan filter aktif.</td><td>Operator, Kepsek</td><td>Should</td></tr><tr><td>FR-08</td><td>Operator dapat mengatur aturan absensi (batas datang piket, batas datang normal, jam pulang, toleransi menit, serta koordinat &amp; radius geofence sekolah).</td><td>Operator</td><td>Must</td></tr><tr><td>FR-09</td><td>Kepala Sekolah dapat melihat ringkasan dan rekap laporan secara baca-saja tanpa akses ubah/hapus data.</td><td>Kepala Sekolah</td><td>Should</td></tr><tr><td>FR-10</td><td>Operator dapat melihat <em>audit log</em> aktivitas penting (pengguna, aksi, modul, detail perubahan, dan waktu).</td><td>Operator</td><td>Should</td></tr><tr><td>FR-11</td><td>Operator dapat mengelola jadwal piket guru (piket pagi gerbang dan piket istirahat tangga) untuk Senin–Sabtu.</td><td>Operator</td><td>Must</td></tr><tr><td>FR-12</td><td>Guru dapat melihat jadwal piket miliknya (tugas hari ini dan jadwal mingguan) pada Beranda Guru.</td><td>Guru</td><td>Should</td></tr><tr><td>FR-13*</td><td>Sistem memvalidasi lokasi GPS guru terhadap koordinat &amp; radius sekolah (<em>geofencing</em>) sebelum menyimpan absensi.</td><td>Guru</td><td>Must</td></tr><tr><td>FR-14*</td><td>Sistem memverifikasi identitas guru menggunakan <em>face descriptor</em> 128-dimensi (<code>face-api.js</code>) sebelum menyimpan absensi.</td><td>Guru</td><td>Must</td></tr></tbody></table>
+<p><em>\</em>FR-13 dan FR-14 merupakan penyempurnaan iteratif atas permintaan pemangku kepentingan untuk memperkuat keabsahan kehadiran.*</p>
+<h3>2.7 Kebutuhan Nonfungsional</h3>
+<p><strong>Tabel 2.4 Kebutuhan Nonfungsional Sistem</strong></p>
+<table><thead><tr><th>ID</th><th>Kategori</th><th>Pernyataan Kebutuhan</th><th>Cara Verifikasi</th></tr></thead><tbody><tr><td>NFR-01</td><td>Security</td><td>Kata sandi disimpan menggunakan hash <code>bcrypt</code>; proteksi CSRF aktif pada setiap request POST; otorisasi peran dicek di sisi server pada setiap permintaan.</td><td>Inspeksi tabel <code>pengguna</code>, pengujian akses silang peran (Kepsek → route Operator harus ditolak/302), dan uji CSRF.</td></tr><tr><td>NFR-02</td><td>Usability</td><td>Antarmuka responsif (<em>mobile-first</em>) untuk ponsel dan desktop dengan warna status konsisten (Hadir hijau, Terlambat kuning, Izin/Sakit biru, Alpa merah).</td><td>Inspeksi visual antarmuka pada layar desktop dan tampilan mobile.</td></tr><tr><td>NFR-03</td><td>Reliability</td><td>Validasi input sisi server (duplikat username, absen ganda, format/ukuran file lampiran, koordinat GPS, dan descriptor wajah).</td><td>Pengujian skenario input tidak valid pada <em>Black-Box Testing</em>.</td></tr><tr><td>NFR-04</td><td>Performance</td><td>Pemuatan halaman rekap dan ekspor laporan berjalan lancar dan responsif (target ≤ 3 detik pada data operasional sekolah).</td><td>Pengukuran waktu respons HTTP pada endpoint <code>/operator/rekap</code> dan ekspor PDF/Excel.</td></tr><tr><td>NFR-05</td><td>Privacy</td><td>Data kehadiran dan berkas lampiran disimpan di direktori <code>writable/uploads</code> (bukan folder publik langsung) dan hanya dapat diakses oleh pengguna terautentikasi.</td><td>Pengujian akses langsung ke <code>/guru/lampiran/{file}</code> tanpa sesi login (ditolak/redirect ke <code>/login</code>).</td></tr></tbody></table>
+<h3>2.8 Aturan Bisnis dan Batasan Sistem</h3>
+<ul>
+<li>Satu guru hanya diperbolehkan memiliki satu catatan absensi per tanggal.</li>
+<li>Hari kerja operasional mengikuti jadwal piket Senin–Sabtu; batas datang piket pagi 06.45 WIB dan non-piket 07.00 WIB ditambah toleransi (default 0 menit, dapat diatur Operator).</li>
+<li>Status absensi terdiri atas: <code>Hadir</code>, <code>Terlambat</code>, <code>Izin</code>, <code>Sakit</code>, dan <code>Alpa</code>.</li>
+<li>Pengajuan izin/sakit yang disetujui Operator otomatis memperbarui/membuat baris absensi pada rentang tanggal yang diajukan.</li>
+<li>Guru tidak dapat mengubah atau menghapus catatan absensi yang sudah tersimpan; koreksi hanya dilakukan oleh Operator dan tercatat pada <code>audit_log</code>.</li>
+<li>Akses kamera dan GPS melalui browser ponsel memerlukan protokol HTTPS saat dideploy ke jaringan publik (untuk pengujian lokal dapat berjalan pada <code>http://localhost:8080</code>).</li>
+</ul>
+<h3>2.9 Spesifikasi Kebutuhan Perangkat Lunak (SRS)</h3>
+<p>Seluruh kebutuhan pada Tabel 2.3 dan Tabel 2.4 mengacu langsung pada dokumen <em>SRS Sistem Informasi Absensi Guru SD Muhammadiyah 25</em> (Minggu ke-2) yang telah disempurnakan dengan fitur verifikasi lokasi GPS, pengenalan wajah, unggah/unduh lampiran, serta rekapitulasi tiga periode (mingguan, bulanan, tahunan).</p>
+<h2 class="page-break">BAB III PERANCANGAN PERANGKAT LUNAK</h2>
+<h3>3.1 Gambaran Solusi yang Diusulkan (<em>To-Be</em>)</h3>
+<p>Sistem yang diusulkan menggantikan buku absensi manual dengan aplikasi web responsif berbasis CodeIgniter 4. Guru login melalui browser, membuka menu absensi untuk verifikasi lokasi GPS dalam radius sekolah, lalu melakukan verifikasi wajah melalui kamera. Server mengambil waktu sistem secara langsung, memeriksa jadwal piket pagi hari tersebut, menentukan status <code>Hadir</code> atau <code>Terlambat</code>, menyimpan bukti foto, dan mencatat ke <em>audit log</em>. Operator mengelola guru, jadwal piket, izin/sakit, koreksi absen, serta mengekspor rekap mingguan/bulanan/tahunan yang juga dapat dipantau secara baca-saja oleh Kepala Sekolah.</p>
+<h3>3.2 Use Case Diagram</h3>
+<div class="diagram-img-wrap"><img src="laporan_gambar/gambar_3_1_use_case.png" alt="Gambar 3.1 Use Case Diagram Sistem Informasi Absensi Guru" style="max-width:100%; max-height:15.5cm; width:auto; height:auto;"></div>
+<p class="caption"><em>Gambar 3.1 Use Case Diagram Sistem Informasi Absensi Guru</em></p>
+<h3>3.3 Deskripsi Use Case</h3>
+<p><strong>Tabel 3.1 Deskripsi Use Case Utama</strong></p>
+<table><thead><tr><th>ID / Nama Use Case</th><th>Aktor</th><th>Prakondisi</th><th>Alur Utama</th><th>Kondisi Akhir</th></tr></thead><tbody><tr><td>UC-01 Login / Logout</td><td>Semua</td><td>Akun terdaftar &amp; berstatus aktif.</td><td>Pengguna memilih tab peran (Guru/Operator), memasukkan username/NIP dan kata sandi, sistem memverifikasi hash <code>bcrypt</code> dan membuat sesi.</td><td>Pengguna diarahkan ke beranda sesuai peran.</td></tr><tr><td>UC-03 Catat Kehadiran</td><td>Guru</td><td>Guru sudah login dan belum absen hari ini.</td><td>1) Guru buka Cek Lokasi (GPS). 2) Jika dalam radius sekolah, lanjut ke Rekam Muka (<code>face-api.js</code>). 3) Sistem memvalidasi ulang geofence &amp; jarak Euclidean wajah (<code>≤ 0.6</code>). 4) Sistem cek jadwal piket pagi hari itu (06.45 vs 07.00), menentukan status Hadir/Terlambat, lalu menyimpan ke DB.</td><td>Catatan absensi, foto bukti, dan audit log tersimpan.</td></tr><tr><td>UC-04 Ajukan Izin / Sakit</td><td>Guru</td><td>Guru sudah login.</td><td>Guru memilih jenis (Izin/Sakit), rentang tanggal, alasan, dan lampiran opsional (JPG/PNG/PDF ≤ 2 MB), lalu mengirim pengajuan.</td><td>Pengajuan tersimpan dengan status <code>Menunggu</code>.</td></tr><tr><td>UC-05 Setujui / Tolak Izin &amp; Koreksi</td><td>Operator</td><td>Operator login; ada pengajuan atau data absensi perlu dikoreksi.</td><td>Operator memeriksa pengajuan/lampiran lalu klik Setujui/Tolak (jika disetujui, status absensi pada rentang tanggal disinkronkan), atau mengubah status absensi pada tab Koreksi.</td><td>Status pengajuan/absensi diperbarui dan tercatat pada <code>audit_log</code>.</td></tr><tr><td>UC-06 &amp; UC-07 Rekap &amp; Ekspor Laporan</td><td>Operator, Kepsek</td><td>Pengguna login sebagai Operator/Kepsek.</td><td>Pengguna memilih periode (Mingguan, Bulanan, atau Tahunan), opsional memfilter nama/NIP guru, lalu klik unduh PDF atau Excel.</td><td>Tabel/grafik tampil sesuai filter dan file PDF/Excel terunduh.</td></tr></tbody></table>
+<h3>3.4 Activity Diagram</h3>
+<div class="diagram-img-wrap"><img src="laporan_gambar/gambar_3_2_activity.png" alt="Gambar 3.2 Activity Diagram Pencatatan Kehadiran Guru" style="max-width:100%; max-height:18.5cm; width:auto; height:auto;"></div>
+<p class="caption"><em>Gambar 3.2 Activity Diagram Pencatatan Kehadiran Guru</em></p>
+<h3>3.5 Sequence Diagram</h3>
+<div class="diagram-img-wrap"><img src="laporan_gambar/gambar_3_3_sequence.png" alt="Gambar 3.3 Sequence Diagram Login dan Catat Kehadiran" style="max-width:100%; max-height:14.5cm; width:auto; height:auto;"></div>
+<p class="caption"><em>Gambar 3.3 Sequence Diagram Login dan Catat Kehadiran (GPS &amp; Wajah)</em></p>
+<h3>3.6 Class Diagram</h3>
+<div class="diagram-img-wrap"><img src="laporan_gambar/gambar_3_4_class.png" alt="Gambar 3.4 Class Diagram Sistem Informasi Absensi Guru" style="max-width:100%; max-height:15.5cm; width:auto; height:auto;"></div>
+<p class="caption"><em>Gambar 3.4 Class Diagram Sistem Informasi Absensi Guru</em></p>
+<h3>3.7 Perancangan Basis Data dan ERD</h3>
+<div class="diagram-img-wrap"><img src="laporan_gambar/gambar_3_5_erd.png" alt="Gambar 3.5 Entity Relationship Diagram (ERD)" style="max-width:100%; max-height:15.5cm; width:auto; height:auto;"></div>
+<p class="caption"><em>Gambar 3.5 Entity Relationship Diagram (ERD)</em></p>
+<p><strong>Tabel 3.2 Perancangan Tabel Basis Data</strong></p>
+<table><thead><tr><th>Tabel</th><th>Primary Key</th><th>Atribut Penting</th><th>Relasi</th></tr></thead><tbody><tr><td><code>pengguna</code></td><td><code>id</code></td><td><code>username</code> (Unique), <code>password</code> (Bcrypt), <code>role</code> (<code>operator</code>/<code>guru</code>/<code>kepsek</code>), <code>status_aktif</code></td><td>1:1 ke <code>guru</code>, 1:N ke <code>audit_log</code></td></tr><tr><td><code>guru</code></td><td><code>id_guru</code></td><td><code>id_pengguna</code>, <code>nip</code>, <code>nama_lengkap</code>, <code>jabatan</code>, <code>no_hp</code>, <code>face_descriptor</code>, <code>foto_wajah</code></td><td>FK <code>id_pengguna</code> → <code>pengguna.id</code></td></tr><tr><td><code>jadwal_piket</code></td><td><code>id_piket</code></td><td><code>id_guru</code>, <code>hari</code> (Senin–Sabtu), <code>jenis_piket</code> (<code>piket_pagi</code>/<code>piket_istirahat</code>)</td><td>FK <code>id_guru</code> → <code>guru.id_guru</code></td></tr><tr><td><code>aturan_absensi</code></td><td><code>id_aturan</code></td><td><code>jam_masuk_piket</code>, <code>jam_masuk_normal</code>, <code>jam_pulang</code>, <code>toleransi_menit</code>, <code>latitude_sekolah</code>, <code>longitude_sekolah</code>, <code>radius_meter</code></td><td>1:N ke <code>absensi</code></td></tr><tr><td><code>absensi</code></td><td><code>id</code></td><td><code>id_guru</code>, <code>id_aturan</code>, <code>tanggal</code>, <code>waktu_masuk</code>, <code>status</code>, <code>lat_absen</code>, <code>lng_absen</code>, <code>jarak_meter</code>, <code>skor_wajah</code>, <code>foto_capture</code>, <code>lampiran</code>, <code>keterangan</code></td><td>FK <code>id_guru</code> → <code>guru.id_guru</code>, FK <code>id_aturan</code> → <code>aturan_absensi.id_aturan</code></td></tr><tr><td><code>pengajuan_izin</code></td><td><code>id</code></td><td><code>id_guru</code>, <code>tanggal_mulai</code>, <code>tanggal_selesai</code>, <code>jenis</code>, <code>alasan</code>, <code>lampiran</code>, <code>status_persetujuan</code>, <code>diproses_oleh</code></td><td>FK <code>id_guru</code> → <code>guru.id_guru</code>, FK <code>diproses_oleh</code> → <code>pengguna.id</code></td></tr><tr><td><code>audit_log</code></td><td><code>id</code></td><td><code>id_pengguna</code>, <code>aksi</code>, <code>modul</code>, <code>detail_perubahan</code>, <code>ip_address</code>, <code>waktu</code></td><td>FK <code>id_pengguna</code> → <code>pengguna.id</code></td></tr></tbody></table>
+<h3>3.8 Perancangan Arsitektur Perangkat Lunak</h3>
+<p>Aplikasi menerapkan arsitektur <strong>Model-View-Controller (MVC)</strong> tiga lapis di atas CodeIgniter 4:</p>
+<ol>
+<li><strong>Presentation Layer (Views &amp; Assets):</strong> Template PHP responsif (<em>mobile-first</em>), CSS kustom (<code>custom.css</code>), JavaScript (<code>app.js</code>), serta model AI sisi klien (<code>face-api.js</code>) dan HTML5 Geolocation API.</li>
+<li><strong>Application Layer (Routes, Filters, Controllers, Helpers):</strong> Middleware <code>AuthFilter</code>, <code>RoleFilter</code>, dan <code>CSRF</code> memeriksa setiap permintaan sebelum diproses oleh <code>AuthController</code>, <code>GuruController</code>, <code>OperatorController</code>, dan <code>Files</code>.</li>
+<li><strong>Data Layer (Models &amp; MariaDB):</strong> Query terstruktur melalui CodeIgniter Model (<code>AbsensiModel</code>, <code>GuruModel</code>, <code>JadwalPiketModel</code>, dll.) yang terhubung ke basis data <code>db_absensi_sdm25</code> dan penyimpanan berkas <code>writable/uploads</code>.</li>
+</ol>
+<div class="diagram-img-wrap"><img src="laporan_gambar/gambar_3_6_arsitektur.png" alt="Gambar 3.6 Diagram Arsitektur Tiga Lapis (MVC CodeIgniter 4)" style="max-width:100%; max-height:10cm; width:auto; height:auto;"></div>
+<p class="caption"><em>Gambar 3.6 Diagram Arsitektur Tiga Lapis (MVC CodeIgniter 4)</em></p>
+<h3>3.9 Perancangan Komponen dan Modul</h3>
+<p><strong>Tabel 3.3 Perancangan Komponen dan Modul</strong></p>
+<table><thead><tr><th>Modul / Komponen</th><th>Tanggung Jawab</th><th>Input</th><th>Output / Komunikasi</th></tr></thead><tbody><tr><td><code>AuthController</code></td><td>Autentikasi login/logout dan pengalihan halaman sesuai peran.</td><td>Username/NIP, password, tab peran</td><td>Sesi login, redirect ke <code>/guru/beranda</code> atau <code>/operator/beranda</code></td></tr><tr><td><code>GuruController</code></td><td>Beranda guru, cek lokasi, rekam muka, submit absensi, riwayat, izin, profil, daftar wajah, unggah lampiran.</td><td>Koordinat GPS, descriptor 128-d, foto base64, form izin, file lampiran</td><td>View HTML atau JSON status + pesan validasi</td></tr><tr><td><code>OperatorController</code></td><td>Beranda ringkasan, CRUD guru, jadwal piket, persetujuan izin, koreksi absen, rekap (mingguan/bulanan/tahunan), ekspor PDF/Excel, pengaturan aturan.</td><td>Form guru, jadwal, keputusan izin, koreksi, filter periode/nama</td><td>View HTML, berkas <code>.pdf</code> (Dompdf), berkas <code>.xlsx</code> (PhpSpreadsheet)</td></tr><tr><td><code>Files</code></td><td>Mengunduh berkas lampiran secara aman dari <code>writable/uploads/lampiran</code>.</td><td>Nama berkas (disanitasi dengan <code>basename</code>)</td><td>Stream unduhan file atau HTTP 404</td></tr><tr><td><code>AuthFilter</code> &amp; <code>RoleFilter</code></td><td>Validasi sesi login dan hak akses peran (<code>guru</code>, <code>operator</code>, <code>kepsek</code>).</td><td>Request HTTP &amp; data sesi</td><td>Lanjut ke controller atau redirect/HTTP 401/403</td></tr></tbody></table>
+<h3>3.10 Perancangan Antarmuka (UI/UX)</h3>
+<p>Antarmuka dirancang dengan pendekatan <em>mobile-first</em> (lebar kontainer 460px terpusat pada layar desktop dan penuh pada layar ponsel) menggunakan palet warna hijau zamrud (<code>#136B3D</code>) dan aksen emas (<code>#F5C400</code>) khas Muhammadiyah:</p>
+<ul>
+<li><strong>Layar 1 (Login):</strong> Dilengkapi latar belakang foto sekolah dengan animasi gerak halus (<em>Ken Burns</em>), tab pilihan <strong>Guru</strong> dan <strong>Operator</strong>, serta pesan umpan balik kesalahan kredensial.</li>
+<li><strong>Layar 2 (Beranda Guru):</strong> Menampilkan sapaan waktu, tanggal, status kehadiran hari ini, info batas datang piket/normal, tombol utama <strong>Absen masuk sekarang</strong>, kartu <strong>Jadwal piket saya</strong>, dan ringkasan kehadiran bulan ini.</li>
+<li><strong>Layar 2a &amp; 2b (Cek Lokasi &amp; Rekam Muka):</strong> Pengecekan jarak GPS real-time terhadap sekolah, diikuti kamera oval dengan deteksi <code>face-api.js</code>.</li>
+<li><strong>Layar 3 (Riwayat &amp; Pengajuan Izin):</strong> Dua tab terpisah (Riwayat dengan filter rentang tanggal; Pengajuan Izin/Sakit dengan unggah lampiran dan tautan lihat lampiran).</li>
+<li><strong>Layar 4–8 (Panel Operator &amp; Kepsek):</strong> Navigasi bawah (<em>bottom navigation</em>) yang otomatis menyesuaikan peran—Kepala Sekolah hanya melihat tab <strong>Beranda</strong> dan <strong>Rekap</strong>, sedangkan Operator memiliki akses penuh ke <strong>Beranda</strong>, <strong>Guru</strong>, <strong>Jadwal</strong>, <strong>Persetujuan</strong> (Izin/Koreksi/Audit Log), <strong>Rekap</strong> (Mingguan/Bulanan/Tahunan + PDF/Excel), dan <strong>Pengaturan</strong>.</li>
+</ul>
+<h3>3.11 Traceability Kebutuhan ke Desain</h3>
+<p><strong>Tabel 3.4 Matriks Traceability Kebutuhan ke Desain</strong></p>
+<table><thead><tr><th>ID Kebutuhan</th><th>Use Case / Diagram</th><th>Modul / Halaman Terkait</th></tr></thead><tbody><tr><td>FR-01</td><td>UC-01 Login / Logout</td><td><code>AuthController</code>, <code>AuthFilter</code>, <code>RoleFilter</code>, <code>auth/login.php</code></td></tr><tr><td>FR-02</td><td>UC-02 Kelola Akun &amp; Data Guru</td><td><code>OperatorController::dataGuru/simpanGuru/hapusGuru</code>, <code>operator/data_guru.php</code></td></tr><tr><td>FR-03, FR-13, FR-14</td><td>UC-03 Catat Kehadiran (GPS &amp; Wajah)</td><td><code>GuruController::cekLokasi/rekamMuka/submitAbsen</code>, <code>guru/cek_lokasi.php</code>, <code>guru/rekam_muka.php</code></td></tr><tr><td>FR-04</td><td>UC-04 Ajukan Izin / Sakit &amp; Lampiran</td><td><code>GuruController::ajukanIzin/uploadLampiran</code>, <code>Files::downloadLampiran</code>, <code>guru/riwayat.php</code></td></tr><tr><td>FR-05</td><td>UC-05 Setujui/Tolak Izin &amp; Koreksi</td><td><code>OperatorController::prosesIzin/koreksiAbsen</code>, <code>operator/persetujuan.php</code></td></tr><tr><td>FR-06</td><td>UC-06 Lihat Riwayat &amp; Rekap</td><td><code>AbsensiModel</code>, <code>GuruController::riwayat</code>, <code>OperatorController::rekap</code>, <code>operator/rekap.php</code></td></tr><tr><td>FR-07</td><td>UC-07 Ekspor Laporan PDF/Excel</td><td><code>OperatorController::exportPdf/exportExcel</code>, <code>operator/export_pdf.php</code></td></tr><tr><td>FR-08</td><td>UC-08 Atur Aturan Absensi</td><td><code>OperatorController::pengaturan/simpanPengaturan</code>, <code>operator/pengaturan.php</code></td></tr><tr><td>FR-09</td><td>UC-06 &amp; UC-07 (Kepsek Baca-Saja)</td><td><code>Config/Routes.php</code> (<code>role:operator</code> vs <code>role:operator,kepsek</code>), <code>partials/nav_operator.php</code></td></tr><tr><td>FR-10</td><td>UC-10 Lihat Audit Log</td><td><code>AuditLogModel</code>, <code>OperatorController::persetujuan/pengaturan</code>, <code>operator/persetujuan.php</code></td></tr><tr><td>FR-11</td><td>UC-09 Kelola Jadwal Piket</td><td><code>JadwalPiketModel</code>, <code>OperatorController::jadwalPiket/simpanJadwal/hapusJadwal</code>, <code>operator/jadwal_piket.php</code></td></tr><tr><td>FR-12</td><td>UC-11 Lihat Jadwal Piket Pribadi</td><td><code>GuruController::beranda</code>, <code>guru/beranda.php</code></td></tr></tbody></table>
+<h2 class="page-break">BAB IV IMPLEMENTASI PERANGKAT LUNAK</h2>
+<h3>4.1 Lingkungan Pengembangan</h3>
+<p><strong>Tabel 4.1 Lingkungan Pengembangan</strong></p>
+<table><thead><tr><th>Komponen</th><th>Teknologi / Versi</th><th>Keterangan</th></tr></thead><tbody><tr><td>Bahasa pemrograman</td><td>PHP 8.2.12 (CLI &amp; Built-in Server)</td><td>Runtime utama aplikasi server-side (XAMPP).</td></tr><tr><td>Framework / library</td><td>CodeIgniter 4.7.0, Dompdf 3.1, PhpSpreadsheet 5.12, <code>face-api.js</code></td><td>Framework MVC, ekspor PDF, ekspor Excel, dan deteksi biometrik wajah sisi klien.</td></tr><tr><td>DBMS</td><td>MariaDB 10.4.32 (driver MySQLi)</td><td>Penyimpanan basis data relasional <code>db_absensi_sdm25</code>.</td></tr><tr><td>Tools pendukung</td><td>Composer, XAMPP, Chrome DevTools, Git, Visual Studio Code</td><td>Manajemen dependensi, server lokal, debugging, dan pengujian.</td></tr></tbody></table>
+<h3>4.2 Struktur Proyek dan Source Code</h3>
+<pre class="code-block">Absensi-SD-Muhammadiyah-25/
+├── app/
+│   ├── Config/         # Routes.php, Filters.php, Database.php, Session.php
+│   ├── Controllers/    # AuthController, GuruController, OperatorController, Files
+│   ├── Database/
+│   │   ├── Migrations/ # 8 file migrasi tabel (termasuk AddLampiranToAbsensi)
+│   │   └── Seeds/      # PenggunaSeeder, GuruSeeder (15 guru), JadwalPiketSeeder (36 jadwal), AturanAbsensiSeeder
+│   ├── Filters/        # AuthFilter.php, RoleFilter.php
+│   ├── Helpers/        # Helper tanggal Indonesia, geofence Haversine, audit log
+│   ├── Models/         # 7 model sesuai ERD
+│   └── Views/          # auth/, guru/, operator/, layouts/, partials/
+├── public/
+│   └── assets/         # css/custom.css, js/app.js, img/bg-login-sd.jpg, vendor/face-api/
+├── writable/           # logs/, session/, uploads/ (lampiran, absensi, wajah)
+└── .env                # Konfigurasi environment &amp; koneksi MariaDB</pre>
+<h3>4.3 Implementasi Basis Data</h3>
+<p>Skema basis data disiapkan secara terotomasi menggunakan <strong>8 file Migration</strong> CodeIgniter (<code>php spark migrate</code>) dan <strong>4 file Seeder</strong> (<code>php spark db:seed DatabaseSeeder</code>):</p>
+<ol>
+<li><code>CreatePenggunaTable</code>, <code>CreateGuruTable</code>, <code>CreateJadwalPiketTable</code>, <code>CreateAturanAbsensiTable</code>, <code>CreateAbsensiTable</code>, <code>CreatePengajuanIzinTable</code>, <code>CreateAuditLogTable</code>, serta <code>AddLampiranToAbsensi</code>.</li>
+<li>Data awal mencakup 1 akun <code>operator</code>, 1 akun <code>kepsek</code>, 3 akun guru uji awal, serta <strong>12 guru resmi</strong> dan <strong>36 jadwal piket</strong> (24 piket pagi gerbang depan + 12 piket istirahat tangga) sesuai dokumen jadwal piket SD Muhammadiyah 25 Medan TP 2026/2027.</li>
+</ol>
+<h3>4.4 Implementasi Fitur</h3>
+<p><strong>Tabel 4.2 Daftar Implementasi Fitur Sistem</strong></p>
+<table><thead><tr><th>Fitur</th><th>Deskripsi Implementasi</th><th>Status</th><th>Bukti / Endpoint</th></tr></thead><tbody><tr><td>Login &amp; RBAC</td><td>Autentikasi hash <code>bcrypt</code>, pemisahan tab Guru/Operator, serta latar belakang foto sekolah dengan animasi CSS.</td><td>Selesai</td><td><code>/login</code>, <code>/logout</code></td></tr><tr><td>Beranda &amp; Piket Guru</td><td>Menampilkan status absen hari ini, batas jam masuk (piket/normal), jadwal piket pribadi, dan rekap bulan ini.</td><td>Selesai</td><td><code>/guru/beranda</code></td></tr><tr><td>Absensi GPS &amp; Wajah</td><td>Validasi jarak Haversine terhadap koordinat &amp; radius sekolah (<code>validate_geofence</code>), dilanjutkan ekstraksi descriptor 128-dimensi <code>face-api.js</code> dan pencocokan jarak Euclidean <code>≤ 0.6</code>.</td><td>Selesai</td><td><code>/guru/cek-lokasi</code>, <code>/guru/rekam-muka</code>, <code>POST /guru/absen-masuk</code></td></tr><tr><td>Riwayat &amp; Izin + Lampiran</td><td>Riwayat pribadi dengan filter rentang tanggal (<code>dari</code>–<code>sampai</code>), form pengajuan izin/sakit + unggah lampiran (JPG/PNG/PDF maks. 2 MB), dan unduh lampiran aman.</td><td>Selesai</td><td><code>/guru/riwayat</code>, <code>POST /guru/izin</code>, <code>/guru/lampiran</code></td></tr><tr><td>Kelola Guru &amp; Jadwal Piket</td><td>CRUD guru, reset data wajah guru, serta pengelolaan jadwal piket pagi &amp; istirahat per hari (Senin–Sabtu).</td><td>Selesai</td><td><code>/operator/guru</code>, <code>/operator/jadwal</code></td></tr><tr><td>Persetujuan, Koreksi &amp; Audit Log</td><td>Persetujuan/penolakan izin (sinkron otomatis ke <code>absensi</code>), koreksi absensi harian, pratinjau lampiran, dan tab Audit Log.</td><td>Selesai</td><td><code>/operator/persetujuan</code></td></tr><tr><td>Rekap Mingguan, Bulanan, Tahunan &amp; Ekspor</td><td>Grafik &amp; tabel rekap untuk 3 periode (Mingguan, Bulanan, Tahunan), pencarian nama/NIP, ekspor PDF (Dompdf) &amp; Excel (PhpSpreadsheet), serta akses baca-saja untuk Kepsek.</td><td>Selesai</td><td><code>/operator/rekap</code>, <code>/operator/rekap/export-pdf</code>, <code>/operator/rekap/export-excel</code></td></tr><tr><td>Pengaturan Sistem</td><td>Konfigurasi jam masuk piket/normal, jam pulang, toleransi menit, latitude/longitude sekolah, dan radius geofence.</td><td>Selesai</td><td><code>/operator/pengaturan</code></td></tr></tbody></table>
+<h3>4.5 Implementasi Keamanan dan Validasi</h3>
+<ul>
+<li><strong>Password Hashing:</strong> Seluruh kata sandi dienkripsi dengan <code>PASSWORD_BCRYPT</code> (<code>password_hash</code> dan <code>password_verify</code>).</li>
+<li><strong>CSRF Protection:</strong> Filter global <code>csrf</code> aktif pada seluruh request POST (<code>csrf_field()</code> pada form HTML dan header/meta CSRF pada AJAX JSON <code>App.postJson</code>).</li>
+<li><strong>Role-Based Access Control (RBAC):</strong> Filter <code>auth</code> dan <code>role</code> pada <code>app/Config/Routes.php</code> memisahkan rute <code>guru</code>, rute baca-saja <code>operator,kepsek</code>, dan rute kelola khusus <code>operator</code>.</li>
+<li><strong>Keamanan Berkas &amp; Input:</strong> Sanitasi nama berkas lampiran menggunakan <code>basename()</code> pada <code>Files::downloadLampiran</code>, validasi ekstensi (<code>jpg</code>, <code>jpeg</code>, <code>png</code>, <code>pdf</code>) serta batas ukuran <code>2 MB</code>, dan pencegahan absensi ganda (HTTP <code>409</code>) maupun lokasi/wajah tidak valid (HTTP <code>422</code>).</li>
+</ul>
+<h3>4.6 Kesesuaian Implementasi dengan Rancangan</h3>
+<p>Seluruh kebutuhan fungsional pada SRS (FR-01 hingga FR-12) telah diimplementasikan sesuai rancangan. Terdapat beberapa penyempurnaan dari dokumen SRS awal atas permintaan pengguna:</p>
+<ol>
+<li>Penambahan validasi <strong>geofencing GPS</strong> (FR-13) dan <strong>pengenalan wajah <code>face-api.js</code></strong> (FR-14) yang pada SRS awal semula berada di luar ruang lingkup, kini diintegrasikan penuh pada alur absensi masuk.</li>
+<li>Penambahan <strong>unggah dan unduh lampiran</strong> serta perluasan fitur rekap menjadi <strong>Mingguan, Bulanan, dan Tahunan</strong>.</li>
+<li>Penggunaan basis data <strong>MariaDB (MySQLi)</strong> menggantikan konfigurasi awal PostgreSQL agar kompatibel langsung dengan lingkungan XAMPP lokal.</li>
+</ol>
+<h2 class="page-break">BAB V PENGUJIAN DAN EVALUASI</h2>
+<h3>5.1 Strategi Pengujian</h3>
+<p>Pengujian dilakukan menggunakan metode <strong>Black-Box Testing</strong> dan verifikasi sintaks (<code>php -l</code>) pada lingkungan lokal (<code>http://localhost:8080</code>, PHP 8.2.12, MariaDB 10.4.32). Pengujian mencakup seluruh peran pengguna (<code>guru.ahmad</code>, <code>operator</code>, dan <code>kepsek</code>), validasi skenario positif maupun negatif, pembatasan hak akses, serta pengujian pengunduhan berkas PDF dan Excel.</p>
+<h3>5.2 Black Box Testing</h3>
+<p><strong>Tabel 5.1 Hasil Pengujian Black-Box</strong></p>
+<table><thead><tr><th>ID</th><th>Fitur / Skenario</th><th>Langkah / Data Uji</th><th>Hasil Diharapkan</th><th>Hasil Aktual</th><th>Status</th></tr></thead><tbody><tr><td>TC-01</td><td>Login Guru valid</td><td>POST <code>/login</code> dengan <code>guru.ahmad</code> / <code>guru123</code> (tab Guru)</td><td>Redirect ke <code>/guru/beranda</code> (HTTP 200)</td><td>Redirect ke <code>/guru/beranda</code>, HTTP 200</td><td><strong>Pass</strong></td></tr><tr><td>TC-02</td><td>Login Operator valid</td><td>POST <code>/login</code> dengan <code>operator</code> / <code>operator123</code> (tab Operator)</td><td>Redirect ke <code>/operator/beranda</code> (HTTP 200)</td><td>Redirect ke <code>/operator/beranda</code>, HTTP 200</td><td><strong>Pass</strong></td></tr><tr><td>TC-03</td><td>Login Kepsek valid</td><td>POST <code>/login</code> dengan <code>kepsek</code> / <code>kepsek123</code> (tab Operator)</td><td>Redirect ke <code>/operator/beranda</code> (HTTP 200)</td><td>Redirect ke <code>/operator/beranda</code>, HTTP 200</td><td><strong>Pass</strong></td></tr><tr><td>TC-04</td><td>Akses tanpa login</td><td>GET <code>/guru/beranda</code> tanpa sesi</td><td>Redirect ke <code>/login</code> (HTTP 302)</td><td>HTTP 302 redirect ke <code>/login</code></td><td><strong>Pass</strong></td></tr><tr><td>TC-05</td><td>Hak akses baca-saja Kepsek</td><td>Login <code>kepsek</code>, akses <code>/operator/rekap</code> lalu <code>/operator/guru</code>, <code>/operator/persetujuan</code>, <code>/operator/pengaturan</code></td><td><code>/operator/rekap</code> HTTP 200; rute kelola ditolak (HTTP 302)</td><td><code>/operator/rekap</code> HTTP 200; 3 rute kelola HTTP 302</td><td><strong>Pass</strong></td></tr><tr><td>TC-06</td><td>Halaman Cek Lokasi &amp; Rekam Muka</td><td>Login Guru, GET <code>/guru/cek-lokasi</code> &amp; <code>/guru/rekam-muka</code></td><td>Halaman tampil beserta aset <code>face-api.js</code> (HTTP 200)</td><td>Kedua halaman &amp; aset model HTTP 200</td><td><strong>Pass</strong></td></tr><tr><td>TC-07</td><td>Validasi Geofence di luar radius</td><td>Submit absensi dengan koordinat di luar radius sekolah</td><td>Ditolak HTTP 422 dengan pesan jarak</td><td>Ditolak HTTP 422 dengan pesan jarak &amp; batas radius</td><td><strong>Pass</strong></td></tr><tr><td>TC-08</td><td>Filter Riwayat Guru</td><td>GET <code>/guru/riwayat?dari=2026-11-01&amp;sampai=2026-11-30</code></td><td>Menampilkan riwayat sesuai rentang tanggal (HTTP 200)</td><td>HTTP 200, filter tanggal diterapkan</td><td><strong>Pass</strong></td></tr><tr><td>TC-09</td><td>Form Unggah Lampiran</td><td>GET <code>/guru/lampiran</code> (sesi Guru)</td><td>Form upload tampil dengan CSRF (HTTP 200)</td><td>HTTP 200, form tampil normal</td><td><strong>Pass</strong></td></tr><tr><td>TC-10</td><td>Jadwal Piket Resmi</td><td>GET <code>/operator/jadwal?hari=Senin</code> &amp; <code>hari=Sabtu</code></td><td>Menampilkan 4 piket pagi &amp; 2 piket istirahat per hari</td><td>HTTP 200, 12 guru &amp; 36 jadwal piket tersaji lengkap</td><td><strong>Pass</strong></td></tr><tr><td>TC-11</td><td>Audit Log pada Persetujuan</td><td>GET <code>/operator/persetujuan?tab=audit</code></td><td>Tab Audit Log menampilkan aksi, modul, detail, waktu</td><td>HTTP 200, log tampil sesuai kolom DB</td><td><strong>Pass</strong></td></tr><tr><td>TC-12</td><td>Rekap Mingguan, Bulanan, Tahunan</td><td>GET <code>/operator/rekap?periode=mingguan</code>, <code>bulanan</code>, <code>tahunan</code> + <code>?q=ahmad</code></td><td>Grafik &amp; tabel sesuai periode &amp; filter nama</td><td>Ketiga periode mengembalikan HTTP 200</td><td><strong>Pass</strong></td></tr><tr><td>TC-13</td><td>Ekspor Laporan PDF</td><td>GET <code>/operator/rekap/export-pdf?periode=mingguan</code></td><td>File PDF valid terunduh (HTTP 200)</td><td>HTTP 200, ukuran berkas 26.226 byte</td><td><strong>Pass</strong></td></tr><tr><td>TC-14</td><td>Ekspor Laporan Excel</td><td>GET <code>/operator/rekap/export-excel?periode=tahunan</code></td><td>File <code>.xlsx</code> valid terunduh (HTTP 200)</td><td>HTTP 200, ukuran berkas 7.287 byte</td><td><strong>Pass</strong></td></tr></tbody></table>
+<h3>5.3 Ringkasan Hasil Pengujian</h3>
+<p><strong>Tabel 5.2 Ringkasan Hasil Pengujian</strong></p>
+<table><thead><tr><th>Jumlah Test Case</th><th>Pass</th><th>Fail</th><th>Belum Diuji</th><th>Persentase Pass</th></tr></thead><tbody><tr><td>14</td><td>14</td><td>0</td><td>0</td><td><strong>100%</strong></td></tr></tbody></table>
+<h3>5.4 Temuan Bug dan Perbaikan</h3>
+<p><strong>Tabel 5.3 Temuan Bug dan Perbaikan</strong></p>
+<table><thead><tr><th>ID Bug</th><th>Deskripsi</th><th>Dampak</th><th>Perbaikan</th><th>Status</th></tr></thead><tbody><tr><td>BUG-01</td><td>Konfigurasi <code>.env</code> awal mengarah ke PostgreSQL sehingga migrasi gagal pada lingkungan XAMPP.</td><td>Tinggi</td><td>Mengubah driver database ke <code>MySQLi</code> (MariaDB <code>db_absensi_sdm25</code>) dan menjalankan migrasi &amp; seeder.</td><td>Selesai</td></tr><tr><td>BUG-02</td><td>Duplikasi definisi rute pada <code>app/Config/Routes.php</code> menyebabkan <code>ParseError</code> saat routing.</td><td>Tinggi</td><td>Merapikan <code>Routes.php</code> dan menghapus blok rute duplikat.</td><td>Selesai</td></tr><tr><td>BUG-03</td><td>Method <code>lampiranForm()</code> dan <code>uploadLampiran()</code> terlampir di luar tanda <code>}</code> penutup class <code>GuruController</code>.</td><td>Tinggi</td><td>Memindahkan kedua method ke dalam class <code>GuruController</code> dan memverifikasi dengan <code>php -l</code>.</td><td>Selesai</td></tr><tr><td>BUG-04</td><td>Tag <code>&lt;?php</code> berlebih pada baris pertama <code>app/Views/guru/lampiran_form.php</code>.</td><td>Sedang</td><td>Menghapus tag <code>&lt;?php</code> berlebih sebelum <code>&lt;?= $this-&gt;extend(...) ?&gt;</code>.</td><td>Selesai</td></tr><tr><td>BUG-05</td><td>Peran <code>kepsek</code> semula tergabung pada grup rute kelola Operator sehingga bisa mengakses menu ubah/hapus.</td><td>Tinggi</td><td>Memisahkan rute baca-saja (<code>role:operator,kepsek</code>) dan rute kelola (<code>role:operator</code>) serta menyembunyikan tombol/menu kelola bagi Kepsek.</td><td>Selesai</td></tr><tr><td>BUG-06</td><td>Nama kolom audit log pada <code>operator/persetujuan.php</code> memakai <code>detail</code>/<code>created_at</code> alih-alih <code>detail_perubahan</code>/<code>waktu</code>.</td><td>Rendah</td><td>Menyesuaikan nama kolom view dengan skema <code>AuditLogModel.php</code>.</td><td>Selesai</td></tr></tbody></table>
+<h3>5.5 Evaluasi terhadap Kebutuhan</h3>
+<p>Seluruh 14 kebutuhan fungsional (FR-01 hingga FR-14) dan 5 kebutuhan nonfungsional (NFR-01 hingga NFR-05) telah terpenuhi dan dibuktikan melalui pengujian <em>Black-Box</em> serta pemeriksaan kode. File contoh bawaan yang tidak relevan (<code>Home.php</code>, <code>Api/Sales.php</code>, <code>SalesModel.php</code>, <code>smartphoneModel.php</code>, <code>welcome_message.php</code>) juga telah dibersihkan untuk menjaga kebersihan repositori.</p>
+<h3>5.6 Keterbatasan Sistem</h3>
+<ol>
+<li><strong>Penandaan Status Alpa Otomatis:</strong> Belum tersedia <em>scheduled job</em> harian otomatis untuk menandai guru yang tidak hadir tanpa keterangan menjadi <code>Alpa</code>; saat ini status Alpa dicatat melalui fitur Koreksi Absen Operator.</li>
+<li><strong>Kebutuhan HTTPS untuk Perangkat Mobile:</strong> Akses kamera (<code>getUserMedia</code>) dan GPS (<code>geolocation</code>) pada browser HP memerlukan sertifikat SSL/HTTPS saat digunakan di luar <code>localhost</code>.</li>
+<li><strong>Koordinat Lokasi Uji:</strong> Saat ini koordinat geofence pada database disetel ke lokasi simulasi uji coba (Gg. Susuk 5, Jl. Abdul Hakim, Medan Selayang, radius 150 m) dan perlu disesuaikan kembali ke koordinat gedung SD Muhammadiyah 25 Medan melalui menu Pengaturan Operator sebelum dipakai secara operasional.</li>
+</ol>
+<h2 class="page-break">BAB VI PENUTUP</h2>
+<h3>6.1 Kesimpulan</h3>
+<ol>
+<li>Sistem Informasi Absensi Guru SD Muhammadiyah 25 Medan berbasis web telah berhasil dirancang dan diimplementasikan menggunakan CodeIgniter 4.7.0 dan MariaDB 10.4.32, mencakup 3 peran pengguna (Operator, Guru, dan Kepala Sekolah baca-saja) serta 12 guru beserta 36 jadwal piket resmi TP 2026/2027.</li>
+<li>Keabsahan kehadiran guru berhasil diperkuat melalui validasi lokasi GPS (<em>geofencing</em>) dan verifikasi pengenalan wajah (<code>face-api.js</code>) disertai penentuan keterlambatan otomatis berdasarkan jadwal piket pagi (06.45 WIB) dan jadwal normal (07.00 WIB).</li>
+<li>Modul pengajuan izin/sakit beserta unggah lampiran, persetujuan dan koreksi berjejak (<em>audit log</em>), serta rekapitulasi mingguan, bulanan, dan tahunan dengan ekspor PDF dan Excel telah berfungsi dengan tingkat keberhasilan pengujian <em>Black-Box</em> sebesar 100% (14 dari 14 skenario <em>Pass</em>).</li>
+</ol>
+<h3>6.2 Saran Pengembangan</h3>
+<ol>
+<li>Menambahkan fitur penutupan absensi harian otomatis (<em>cron job</em> atau tombol <em>&quot;Tandai Alpa Hari Ini&quot;</em>) bagi guru yang tidak hadir tanpa keterangan pada hari kerja Senin–Sabtu.</li>
+<li>Menambahkan penampil foto bukti kehadiran (<code>foto_capture</code>) pada halaman detail/koreksi Operator serta filter tahun pelajaran pada jadwal piket.</li>
+<li>Melakukan <em>deployment</em> aplikasi ke server produksi berprotokol HTTPS agar seluruh guru dapat mengakses kamera dan GPS langsung dari perangkat ponsel masing-masing, serta menjadwalkan pencadangan basis data berkala.</li>
+</ol>
+<h2 class="page-break">DAFTAR PUSTAKA</h2>
+<ul>
+<li>CodeIgniter Foundation. (2026). <em>CodeIgniter 4 User Guide</em>. https://codeigniter.com/user_guide/</li>
+<li>Dompdf Contributors. (2025). <em>Dompdf: HTML to PDF Converter for PHP</em>. https://github.com/dompdf/dompdf</li>
+<li>Mühler, V. (2020). <em>face-api.js: JavaScript API for Face Detection and Face Recognition in the Browser</em>. https://github.com/justadudewhohacks/face-api.js</li>
+<li>PHPOffice. (2026). <em>PhpSpreadsheet Documentation</em>. https://phpspreadsheet.readthedocs.io/</li>
+<li>Pressman, R. S., &amp; Maxim, B. R. (2020). <em>Software Engineering: A Practitioner&#039;s Approach</em> (9th ed.). McGraw-Hill Education.</li>
+<li>SD Muhammadiyah 25 Medan. (2026). <em>Jadwal Piket Guru SD Muhammadiyah 25 Medan Tahun Pelajaran 2026/2027</em>. Medan.</li>
+<li>Sommerville, I. (2016). <em>Software Engineering</em> (10th ed.). Pearson Education.</li>
+</ul>
+<h2 class="page-break">LAMPIRAN</h2>
+<h3>Lampiran A. Instrumen dan Bukti Pengumpulan Kebutuhan</h3>
+<p>Sumber utama pengumpulan kebutuhan berasal dari dokumen resmi <em>Jadwal Piket Guru SD Muhammadiyah 25 Medan Tahun Pelajaran 2026/2027</em> (ditandatangani Kepala Sekolah Lidya Zahara, S.Pd, Medan 21 Juli 2026) serta dokumen <em>SRS Sistem Informasi Absensi Guru SD Muhammadiyah 25</em>.</p>
+<h3>Lampiran B. Dokumen SRS Lengkap</h3>
+<p>Dokumen SRS lengkap telah dirangkum pada Bab II (Tabel 2.3 dan Tabel 2.4) dan tersimpan terpisah sebagai dokumen Minggu ke-2.</p>
+<h3>Lampiran C. Diagram UML dan ERD</h3>
+<p>Diagram Use Case, Activity, Sequence, Class, ERD, dan Arsitektur tersaji pada Bab III (Gambar 3.1 s.d. Gambar 3.6).</p>
+<h3>Lampiran D. Tautan Prototype dan Repository</h3>
+<ul>
+<li>Repository lokal proyek: <code>d:\Absensi-SD-Muhammadiyah-25</code></li>
+<li>URL aplikasi lokal: <code>http://localhost:8080</code></li>
+</ul>
+<h3>Lampiran E. Petunjuk Instalasi dan Penggunaan</h3>
+<ol>
+<li><strong>Prasyarat:</strong> XAMPP (PHP ≥ 8.2 dengan ekstensi <code>gd</code>, <code>intl</code>, <code>mbstring</code>, <code>mysqli</code> aktif, dan MariaDB/MySQL) serta Composer.</li>
+<li><strong>Instalasi Dependensi:</strong> <code>composer install</code></li>
+<li><strong>Konfigurasi <code>.env</code>:</strong> Atur <code>database.default.database = db_absensi_sdm25</code>, <code>username = root</code>, <code>DBDriver = MySQLi</code>, <code>app.baseURL = &#039;http://localhost:8080/&#039;</code>.</li>
+<li><strong>Migrasi &amp; Seeder:</strong> Buat database <code>db_absensi_sdm25</code>, lalu jalankan <code>php spark migrate</code> dan <code>php spark db:seed DatabaseSeeder</code>.</li>
+<li><strong>Menjalankan Server:</strong> <code>php -d extension=gd spark serve --host localhost --port 8080</code>.</li>
+<li><strong>Akun Demo:</strong></li>
+</ol>
+<ul>
+<li>Operator: <code>operator</code> / <code>operator123</code> <em>(tab Operator)</em></li>
+<li>Kepala Sekolah: <code>kepsek</code> / <code>kepsek123</code> <em>(tab Operator)</em></li>
+<li>Guru: <code>guru.ahmad</code> / <code>guru123</code> atau 12 akun guru jadwal piket (<code>guru.putri</code>, <code>guru.sutan</code>, <code>guru.maryam</code>, <code>guru.jermina</code>, <code>guru.rana</code>, <code>guru.qadri</code>, <code>guru.maisarah</code>, <code>guru.firman</code>, <code>guru.mawarni</code>, <code>guru.anggi</code>, <code>guru.atun</code>, <code>guru.rusmaliyah</code> dengan kata sandi default <code>guru123</code>, pilih <em>tab Guru</em>).</li>
+</ul>
+<h3>Lampiran F. Bukti Pengujian</h3>
+<p>Hasil pengujian <em>Black-Box</em> lengkap tersaji pada Tabel 5.1 (14 <em>test case</em>, 100% <em>Pass</em>) disertai hasil lint <code>php -l</code> tanpa error sintaks pada seluruh berkas PHP di direktori <code>app/</code>.</p>
+<h3>Lampiran G. Pembagian Tugas dan Kontribusi Anggota</h3>
+<p><strong>Tabel L.2 Format Kontribusi Anggota</strong></p>
+<table><thead><tr><th>Nama / NIM</th><th>Tanggung Jawab</th><th>Pekerjaan Diselesaikan</th><th>Bukti Kontribusi</th></tr></thead><tbody><tr><td>Leo Sahaputra Perangin Angin / 2405181041</td><td>Ketua Kelompok &amp; Arsitektur Sistem</td><td>Koordinasi tim, perancangan arsitektur MVC, integrasi autentikasi &amp; RBAC, finalisasi laporan.</td><td><code>AuthController</code>, <code>Routes.php</code>, <code>Filters/</code></td></tr><tr><td>Afidah Hafizah Lubis / 2405181121</td><td>Analisis Kebutuhan &amp; UI/UX</td><td>Penyusunan SRS, desain antarmuka <em>mobile-first</em>, halaman login beranimasi, tampilan guru &amp; operator.</td><td>Dokumen SRS, <code>app/Views/</code>, <code>custom.css</code></td></tr><tr><td>Muhammad Hafitz Maulana / 240518101</td><td>Basis Data &amp; Modul Operator</td><td>Perancangan ERD, migrasi &amp; seeder 12 guru/36 jadwal piket, modul kelola guru, jadwal, &amp; pengaturan.</td><td><code>app/Database/</code>, <code>OperatorController</code></td></tr><tr><td>Rio Widha Wijaya / 2405181101</td><td>Modul Absensi, Geofencing &amp; Wajah</td><td>Implementasi validasi GPS Haversine, integrasi <code>face-api.js</code>, unggah/unduh lampiran izin.</td><td><code>GuruController</code>, <code>Files</code>, <code>rekam_muka.php</code></td></tr><tr><td>Fikri Alkhairie Kaseamo Berutu / 2405181096</td><td>Modul Laporan &amp; Pengujian</td><td>Implementasi rekap Mingguan/Bulanan/Tahunan, ekspor PDF/Excel, pengujian <em>Black-Box</em> &amp; pelacakan bug.</td><td><code>AbsensiModel</code>, <code>export_pdf.php</code>, Tabel Pengujian</td></tr></tbody></table>
+<h3>Lampiran H. Logbook Mingguan</h3>
+<p><strong>Tabel L.1 Format Logbook Mingguan</strong></p>
+<table><thead><tr><th>Minggu / Tanggal</th><th>Aktivitas</th><th>Anggota Terlibat</th><th>Hasil / Bukti</th><th>Kendala / Tindak Lanjut</th></tr></thead><tbody><tr><td>Minggu 1</td><td>Inisiasi proyek, identifikasi masalah, pengumpulan dokumen jadwal piket SD Muhammadiyah 25 Medan.</td><td>Seluruh anggota</td><td>Proposal proyek &amp; data jadwal piket TP 2026/2027</td><td>Observasi lapangan langsung belum tersedia; parameter asumsi ditandai di SRS.</td></tr><tr><td>Minggu 2</td><td>Penyusunan SRS final, pemodelan UML (<em>Use Case</em>, <em>Activity</em>, <em>Sequence</em>, <em>Class</em>), ERD, dan desain UI/UX.</td><td>Seluruh anggota</td><td>Dokumen SRS Final (14 halaman)</td><td>Penyesuaian struktur tabel piket pagi dan istirahat tangga.</td></tr><tr><td>Minggu 3</td><td>Implementasi basis data MariaDB, autentikasi, modul Guru &amp; Operator, integrasi <code>face-api.js</code> dan <em>geofencing</em>.</td><td>Seluruh anggota</td><td>Aplikasi web berjalan di <code>localhost:8080</code></td><td>Konfigurasi awal PostgreSQL dialihkan ke MySQLi (XAMPP) dan ekstensi <code>gd</code> diaktifkan.</td></tr><tr><td>Minggu 4</td><td>Penambahan lampiran izin, pembatasan baca-saja Kepsek, input 12 guru &amp; 36 jadwal piket resmi, rekap Mingguan/Bulanan/Tahunan, serta desain latar login beranimasi.</td><td>Seluruh anggota</td><td>Fitur lengkap sesuai SRS + tambahan permintaan</td><td>Perbaikan bug <em>parse error</em> pada <code>Routes.php</code> &amp; <code>GuruController.php</code> dan penyesuaian kolom audit log.</td></tr><tr><td>Minggu 5</td><td>Pengujian <em>Black-Box</em> (14 skenario), pembersihan file template tidak terpakai, dan penyusunan Laporan Final Project.</td><td>Seluruh anggota</td><td>14/14 test case <em>Pass</em> (100%) &amp; Laporan Final Project lengkap</td><td>Pengujian GPS disimulasikan pada koordinat Medan Selayang; siap disesuaikan ke koordinat sekolah saat produksi.</td></tr></tbody></table>
+</body>
+</html>

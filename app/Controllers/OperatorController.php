@@ -417,8 +417,7 @@ class OperatorController extends BaseController
 
     public function rekap()
     {
-        [$month, $year] = $this->resolveMonthYear();
-        $data = $this->buildRecapData($month, $year);
+        $data = $this->buildRecapData();
 
         return view('operator/rekap', array_merge($data, [
             'title'     => 'Rekap dan Laporan — Absensi SD Muhammadiyah 25',
@@ -428,9 +427,7 @@ class OperatorController extends BaseController
 
     public function exportPdf()
     {
-        [$month, $year] = $this->resolveMonthYear();
-        $data = $this->buildRecapData($month, $year);
-
+        $data = $this->buildRecapData();
         $html = view('operator/export_pdf', $data);
 
         $dompdf = new Dompdf();
@@ -438,7 +435,7 @@ class OperatorController extends BaseController
         $dompdf->setPaper('A4', 'portrait');
         $dompdf->render();
 
-        $filename = sprintf('Rekap_Absensi_%04d_%02d.pdf', $year, $month);
+        $filename = 'Rekap_Absensi_' . $data['fileTag'] . '.pdf';
         return $this->response
             ->setHeader('Content-Type', 'application/pdf')
             ->setHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')
@@ -447,15 +444,14 @@ class OperatorController extends BaseController
 
     public function exportExcel()
     {
-        [$month, $year] = $this->resolveMonthYear();
-        $data = $this->buildRecapData($month, $year);
+        $data = $this->buildRecapData();
 
         $spreadsheet = new Spreadsheet();
         $sheet       = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Rekap Absensi');
 
-        $sheet->setCellValue('A1', 'REKAPITULASI ABSENSI GURU — SD MUHAMMADIYAH 25 MEDAN');
-        $sheet->setCellValue('A2', 'Periode: ' . $data['bulanLabel'] . ' | Tingkat Kehadiran: ' . $data['overallPct'] . '%');
+        $sheet->setCellValue('A1', 'REKAPITULASI ABSENSI GURU (' . strtoupper($data['periode']) . ') — SD MUHAMMADIYAH 25 MEDAN');
+        $sheet->setCellValue('A2', 'Periode: ' . $data['periodeLabel'] . ' | Tingkat Kehadiran: ' . $data['overallPct'] . '%');
 
         $headers = ['No', 'NIP', 'Nama Guru', 'Jabatan', 'Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa'];
         $col = 'A';
@@ -489,7 +485,7 @@ class OperatorController extends BaseController
         $content = file_get_contents($tempFile);
         @unlink($tempFile);
 
-        $filename = sprintf('Rekap_Absensi_%04d_%02d.xlsx', $year, $month);
+        $filename = 'Rekap_Absensi_' . $data['fileTag'] . '.xlsx';
         return $this->response
             ->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
             ->setHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')
@@ -545,13 +541,58 @@ class OperatorController extends BaseController
         return [$month, $year];
     }
 
-    private function buildRecapData(int $month, int $year): array
+    private function buildRecapData(): array
     {
-        $search       = trim((string) $this->request->getGet('q'));
+        $periodeGet = (string) ($this->request->getGet('periode') ?: 'bulanan');
+        $periode    = in_array($periodeGet, ['mingguan', 'bulanan', 'tahunan'], true) ? $periodeGet : 'bulanan';
+        $search     = trim((string) $this->request->getGet('q'));
+        [$month, $year] = $this->resolveMonthYear();
+        $tanggalRef = (string) ($this->request->getGet('tanggal') ?: date('Y-m-d'));
+        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggalRef)) {
+            $tanggalRef = date('Y-m-d');
+        }
+
+        if ($periode === 'mingguan') {
+            $refTs      = strtotime($tanggalRef);
+            $dow        = (int) date('N', $refTs); // 1 (Mon) .. 7 (Sun)
+            $mondayTs   = strtotime('-' . ($dow - 1) . ' days', $refTs);
+            $saturdayTs = strtotime('+5 days', $mondayTs);
+            $startDate  = date('Y-m-d', $mondayTs);
+            $endDate    = date('Y-m-d', $saturdayTs);
+            $prevTgl    = date('Y-m-d', strtotime('-7 days', $mondayTs));
+            $nextTgl    = date('Y-m-d', strtotime('+7 days', $mondayTs));
+
+            $periodeLabel = format_tanggal_pendek($startDate) . ' – ' . format_tanggal_pendek($endDate);
+            $prevQuery    = "periode=mingguan&tanggal={$prevTgl}";
+            $nextQuery    = "periode=mingguan&tanggal={$nextTgl}";
+            $exportQuery  = "periode=mingguan&tanggal={$startDate}";
+            $fileTag      = 'Mingguan_' . str_replace('-', '', $startDate);
+        } elseif ($periode === 'tahunan') {
+            $startDate    = sprintf('%04d-01-01', $year);
+            $endDate      = sprintf('%04d-12-31', $year);
+            $periodeLabel = 'Tahun ' . $year;
+            $prevQuery    = 'periode=tahunan&tahun=' . ($year - 1);
+            $nextQuery    = 'periode=tahunan&tahun=' . ($year + 1);
+            $exportQuery  = 'periode=tahunan&tahun=' . $year;
+            $fileTag      = 'Tahunan_' . $year;
+        } else {
+            $startDate    = sprintf('%04d-%02d-01', $year, $month);
+            $endDate      = date('Y-m-t', strtotime($startDate));
+            $prevMonth    = $month === 1 ? 12 : $month - 1;
+            $prevYear     = $month === 1 ? $year - 1 : $year;
+            $nextMonth    = $month === 12 ? 1 : $month + 1;
+            $nextYear     = $month === 12 ? $year + 1 : $year;
+            $periodeLabel = format_bulan_tahun($month, $year);
+            $prevQuery    = "periode=bulanan&bulan={$prevMonth}&tahun={$prevYear}";
+            $nextQuery    = "periode=bulanan&bulan={$nextMonth}&tahun={$nextYear}";
+            $exportQuery  = "periode=bulanan&bulan={$month}&tahun={$year}";
+            $fileTag      = sprintf('Bulanan_%04d_%02d', $year, $month);
+        }
+
         $absensiModel = new AbsensiModel();
-        $rekap        = $absensiModel->getMonthlyRecapAll($month, $year, $search);
+        $rekap        = $absensiModel->getRecapByDateRange($startDate, $endDate, $search);
         $totalGuru    = count($rekap);
-        $chart        = $absensiModel->getWeeklyAttendanceChart($month, $year, $totalGuru);
+        $chart        = $absensiModel->getAttendanceChartByPeriod($periode, $startDate, $endDate, $totalGuru);
 
         $totalHadirTerlambat = 0;
         $totalEntries        = 0;
@@ -561,23 +602,23 @@ class OperatorController extends BaseController
         }
         $overallPct = $totalEntries > 0 ? (int) round(($totalHadirTerlambat / $totalEntries) * 100) : 0;
 
-        $prevMonth = $month === 1 ? 12 : $month - 1;
-        $prevYear  = $month === 1 ? $year - 1 : $year;
-        $nextMonth = $month === 12 ? 1 : $month + 1;
-        $nextYear  = $month === 12 ? $year + 1 : $year;
-
         return [
-            'month'      => $month,
-            'year'       => $year,
-            'search'     => $search,
-            'bulanLabel' => format_bulan_tahun($month, $year),
-            'prevMonth'  => $prevMonth,
-            'prevYear'   => $prevYear,
-            'nextMonth'  => $nextMonth,
-            'nextYear'   => $nextYear,
-            'rekap'      => $rekap,
-            'chart'      => $chart,
-            'overallPct' => $overallPct,
+            'periode'      => $periode,
+            'tanggalRef'   => $tanggalRef,
+            'month'        => $month,
+            'year'         => $year,
+            'search'       => $search,
+            'startDate'    => $startDate,
+            'endDate'      => $endDate,
+            'periodeLabel' => $periodeLabel,
+            'bulanLabel'   => $periodeLabel,
+            'prevQuery'    => $prevQuery,
+            'nextQuery'    => $nextQuery,
+            'exportQuery'  => $exportQuery,
+            'fileTag'      => $fileTag,
+            'rekap'        => $rekap,
+            'chart'        => $chart,
+            'overallPct'   => $overallPct,
         ];
     }
 

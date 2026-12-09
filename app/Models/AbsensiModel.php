@@ -106,6 +106,15 @@ class AbsensiModel extends Model
      */
     public function getMonthlyRecapAll(int $month, int $year, string $search = ''): array
     {
+        [$startDate, $endDate] = $this->monthDateRange($month, $year);
+        return $this->getRecapByDateRange($startDate, $endDate, $search);
+    }
+
+    /**
+     * Rekap seluruh guru berdasarkan rentang tanggal (mingguan, bulanan, tahunan), opsional filter nama/NIP.
+     */
+    public function getRecapByDateRange(string $startDate, string $endDate, string $search = ''): array
+    {
         $guruBuilder = $this->db->table('guru')
             ->select('id_guru, nip, nama_lengkap, jabatan')
             ->orderBy('nama_lengkap', 'ASC');
@@ -118,8 +127,6 @@ class AbsensiModel extends Model
         }
 
         $gurus = $guruBuilder->get()->getResultArray();
-
-        [$startDate, $endDate] = $this->monthDateRange($month, $year);
 
         $rows = $this->select('id_guru, status, COUNT(*) as total')
             ->where('tanggal >=', $startDate)
@@ -134,12 +141,12 @@ class AbsensiModel extends Model
 
         $result = [];
         foreach ($gurus as $g) {
-            $id = $g['id_guru'];
-            $hadir = $map[$id]['Hadir'] ?? 0;
+            $id        = $g['id_guru'];
+            $hadir     = $map[$id]['Hadir'] ?? 0;
             $terlambat = $map[$id]['Terlambat'] ?? 0;
-            $izin = $map[$id]['Izin'] ?? 0;
-            $sakit = $map[$id]['Sakit'] ?? 0;
-            $alpa = $map[$id]['Alpa'] ?? 0;
+            $izin      = $map[$id]['Izin'] ?? 0;
+            $sakit     = $map[$id]['Sakit'] ?? 0;
+            $alpa      = $map[$id]['Alpa'] ?? 0;
 
             $result[] = [
                 'id_guru'      => $id,
@@ -156,6 +163,80 @@ class AbsensiModel extends Model
         }
 
         return $result;
+    }
+
+    /**
+     * Grafik kehadiran untuk periode mingguan (Sen-Sab), bulanan (W1-W4), atau tahunan (Jan-Des).
+     */
+    public function getAttendanceChartByPeriod(string $periode, string $startDate, string $endDate, int $totalGuru): array
+    {
+        if ($periode === 'mingguan') {
+            $dayLabels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+            $buckets   = [];
+            $startTs   = strtotime($startDate);
+            for ($i = 0; $i < 6; $i++) {
+                $tgl = date('Y-m-d', strtotime("+{$i} day", $startTs));
+                $buckets[$tgl] = ['label' => $dayLabels[$i], 'present' => 0, 'pct' => 0];
+            }
+
+            if ($totalGuru > 0) {
+                $records = $this->select('tanggal, status')
+                    ->where('tanggal >=', $startDate)
+                    ->where('tanggal <=', $endDate)
+                    ->findAll();
+
+                foreach ($records as $rec) {
+                    $tgl = $rec['tanggal'];
+                    if (isset($buckets[$tgl]) && in_array($rec['status'], ['Hadir', 'Terlambat'], true)) {
+                        $buckets[$tgl]['present']++;
+                    }
+                }
+                foreach ($buckets as &$b) {
+                    $b['pct'] = (int) min(100, round(($b['present'] / $totalGuru) * 100));
+                }
+                unset($b);
+            }
+
+            return array_values(array_map(static fn ($b) => ['label' => $b['label'], 'pct' => $b['pct']], $buckets));
+        }
+
+        if ($periode === 'tahunan') {
+            $monthLabels = [1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun', 7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des'];
+            $buckets     = [];
+            foreach ($monthLabels as $m => $lbl) {
+                $buckets[$m] = ['label' => $lbl, 'present' => 0, 'days' => [], 'pct' => 0];
+            }
+
+            if ($totalGuru > 0) {
+                $records = $this->select('tanggal, status')
+                    ->where('tanggal >=', $startDate)
+                    ->where('tanggal <=', $endDate)
+                    ->findAll();
+
+                foreach ($records as $rec) {
+                    $m = (int) date('n', strtotime($rec['tanggal']));
+                    if (isset($buckets[$m])) {
+                        $buckets[$m]['days'][$rec['tanggal']] = true;
+                        if (in_array($rec['status'], ['Hadir', 'Terlambat'], true)) {
+                            $buckets[$m]['present']++;
+                        }
+                    }
+                }
+                foreach ($buckets as &$b) {
+                    $dayCount = count($b['days']);
+                    if ($dayCount > 0) {
+                        $b['pct'] = (int) min(100, round(($b['present'] / ($totalGuru * $dayCount)) * 100));
+                    }
+                }
+                unset($b);
+            }
+
+            return array_values(array_map(static fn ($b) => ['label' => $b['label'], 'pct' => $b['pct']], $buckets));
+        }
+
+        $month = (int) date('n', strtotime($startDate));
+        $year  = (int) date('Y', strtotime($startDate));
+        return $this->getWeeklyAttendanceChart($month, $year, $totalGuru);
     }
 
     /**

@@ -162,16 +162,129 @@ a {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
-/* Login Screen (Screen 1) */
+/* Login Screen (Screen 1) with Animated School Children Background */
+body.sdm-login-page {
+    background-color: #0D532E;
+    overflow-x: hidden;
+}
+
+.sdm-login-bg-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.sdm-login-bg-img {
+    position: absolute;
+    inset: -6%;
+    background-image: url('../img/bg-login-sd.jpg?v=2');
+    background-size: cover;
+    background-position: center center;
+    animation: sdmKenBurns 22s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+.sdm-login-bg-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        135deg,
+        rgba(13, 83, 46, 0.52) 0%,
+        rgba(19, 107, 61, 0.34) 50%,
+        rgba(12, 34, 22, 0.56) 100%
+    );
+    backdrop-filter: blur(2px);
+}
+
+body.sdm-login-page .sdm-shell {
+    z-index: 1;
+    background: transparent;
+    box-shadow: 0 20px 60px rgba(8, 30, 18, 0.35);
+}
+
+@media (min-width: 540px) {
+    body.sdm-login-page {
+        padding: 28px 16px;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    body.sdm-login-page .sdm-shell {
+        width: 100%;
+        min-height: auto;
+        border-radius: 26px;
+        overflow: hidden;
+    }
+}
+
 .sdm-login-hero {
-    background: linear-gradient(170deg, var(--sdm-green) 0%, var(--sdm-green-dark) 100%);
+    position: relative;
+    overflow: hidden;
+    background: var(--sdm-green-dark);
     color: #FFFFFF;
-    padding: 54px 24px 66px;
+    padding: 48px 24px 64px;
     text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+}
+
+.sdm-login-hero-bg {
+    position: absolute;
+    inset: -8%;
+    background-image: url('../img/bg-login-sd.jpg?v=2');
+    background-size: cover;
+    background-position: center 35%;
+    animation: sdmHeroPan 18s ease-in-out infinite alternate;
+    will-change: transform;
+    z-index: 0;
+}
+
+.sdm-login-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        175deg,
+        rgba(13, 83, 46, 0.62) 0%,
+        rgba(19, 107, 61, 0.72) 60%,
+        rgba(13, 83, 46, 0.88) 100%
+    );
+    z-index: 1;
+}
+
+.sdm-login-hero-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+@keyframes sdmKenBurns {
+    0% {
+        transform: scale(1) translate3d(0%, 0%, 0);
+    }
+    50% {
+        transform: scale(1.08) translate3d(-2%, -1.5%, 0);
+    }
+    100% {
+        transform: scale(1.12) translate3d(2%, 1%, 0);
+    }
+}
+
+@keyframes sdmHeroPan {
+    0% {
+        transform: scale(1.02) translate3d(-2%, 0%, 0);
+    }
+    100% {
+        transform: scale(1.14) translate3d(2%, -2%, 0);
+    }
 }
 
 .sdm-logo-circle {
@@ -210,6 +323,8 @@ a {
 }
 
 .sdm-login-sheet {
+    position: relative;
+    z-index: 2;
     flex: 1;
     background: #FFFFFF;
     border-radius: 26px 26px 0 0;

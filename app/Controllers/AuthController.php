@@ -15,6 +15,7 @@ class AuthController extends BaseController
 
         return view('auth/login', [
             'title'     => 'Masuk — Absensi SD Muhammadiyah 25',
+            'bodyClass' => 'sdm-login-page',
             'activeTab' => $this->request->getGet('tab') === 'operator' ? 'operator' : 'guru',
         ]);
     }

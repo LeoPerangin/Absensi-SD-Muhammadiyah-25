@@ -17,7 +17,7 @@
 <body>
     <div class="kop">
         <h2>SD MUHAMMADIYAH 25 MEDAN</h2>
-        <p>Laporan Rekapitulasi Absensi Guru &mdash; Periode: <?= esc($bulanLabel) ?> (Kehadiran <?= (int) $overallPct ?>%)</p>
+        <p>Laporan Rekapitulasi Absensi Guru (<?= esc(ucfirst($periode ?? 'bulanan')) ?>) &mdash; Periode: <?= esc($periodeLabel ?? $bulanLabel) ?> (Kehadiran <?= (int) $overallPct ?>%)</p>
     </div>
 
     <table>

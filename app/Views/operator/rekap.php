@@ -18,44 +18,62 @@
 </header>
 
 <main class="sdm-content">
-    <?php $qParam = ! empty($search) ? '&q=' . urlencode($search) : ''; ?>
+    <?php
+    $qParam = ! empty($search) ? '&q=' . urlencode($search) : '';
+    $aktif  = $periode ?? 'bulanan';
+    ?>
+
+    <!-- Pilihan Periode: Mingguan, Bulanan, Tahunan -->
+    <div class="sdm-segment" style="margin-bottom: 12px;">
+        <a href="<?= base_url("operator/rekap?periode=mingguan&tanggal={$tanggalRef}{$qParam}") ?>" class="sdm-segment-btn <?= $aktif === 'mingguan' ? 'active' : '' ?>" style="text-align:center; text-decoration:none; display:flex; align-items:center; justify-content:center;">Mingguan</a>
+        <a href="<?= base_url("operator/rekap?periode=bulanan&bulan={$month}&tahun={$year}{$qParam}") ?>" class="sdm-segment-btn <?= $aktif === 'bulanan' ? 'active' : '' ?>" style="text-align:center; text-decoration:none; display:flex; align-items:center; justify-content:center;">Bulanan</a>
+        <a href="<?= base_url("operator/rekap?periode=tahunan&tahun={$year}{$qParam}") ?>" class="sdm-segment-btn <?= $aktif === 'tahunan' ? 'active' : '' ?>" style="text-align:center; text-decoration:none; display:flex; align-items:center; justify-content:center;">Tahunan</a>
+    </div>
+
     <form action="<?= base_url('operator/rekap') ?>" method="get" class="sdm-card" style="display:flex; gap:8px; align-items:center; padding:12px;">
-        <input type="hidden" name="bulan" value="<?= (int) $month ?>">
-        <input type="hidden" name="tahun" value="<?= (int) $year ?>">
+        <input type="hidden" name="periode" value="<?= esc($aktif) ?>">
+        <?php if ($aktif === 'mingguan'): ?>
+            <input type="hidden" name="tanggal" value="<?= esc($tanggalRef) ?>">
+        <?php elseif ($aktif === 'bulanan'): ?>
+            <input type="hidden" name="bulan" value="<?= (int) $month ?>">
+            <input type="hidden" name="tahun" value="<?= (int) $year ?>">
+        <?php else: ?>
+            <input type="hidden" name="tahun" value="<?= (int) $year ?>">
+        <?php endif; ?>
         <input type="text" name="q" class="sdm-input" value="<?= esc($search ?? '') ?>" placeholder="Cari nama atau NIP guru..." style="flex:1;">
         <button type="submit" class="sdm-btn-primary" style="width:auto; padding:0 14px; height:40px;">Cari</button>
     </form>
 
     <div class="sdm-card">
         <div class="sdm-card-header">
-            <div style="display:flex; align-items:center; gap:10px;">
-                <a href="<?= base_url("operator/rekap?bulan={$prevMonth}&tahun={$prevYear}{$qParam}") ?>" style="font-weight:700; color:var(--sdm-muted); padding:2px 6px;">&lsaquo;</a>
-                <strong style="font-size:13.5px;"><?= esc($bulanLabel) ?></strong>
-                <a href="<?= base_url("operator/rekap?bulan={$nextMonth}&tahun={$nextYear}{$qParam}") ?>" style="font-weight:700; color:var(--sdm-muted); padding:2px 6px;">&rsaquo;</a>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <a href="<?= base_url("operator/rekap?{$prevQuery}{$qParam}") ?>" style="font-weight:700; color:var(--sdm-muted); padding:2px 6px;">&lsaquo;</a>
+                <strong style="font-size:13px;"><?= esc($periodeLabel) ?></strong>
+                <a href="<?= base_url("operator/rekap?{$nextQuery}{$qParam}") ?>" style="font-weight:700; color:var(--sdm-muted); padding:2px 6px;">&rsaquo;</a>
             </div>
             <span class="sdm-pill sdm-pill-green">Kehadiran <?= (int) $overallPct ?>%</span>
         </div>
 
-        <div class="sdm-chart-bars">
+        <div class="sdm-chart-bars" style="<?= $aktif === 'tahunan' ? 'gap:4px;' : '' ?>">
             <?php foreach ($chart as $w): ?>
                 <?php $heightPct = max(8, (int) $w['pct']); ?>
                 <div class="sdm-chart-col">
-                    <div class="sdm-chart-pct"><?= (int) $w['pct'] ?>%</div>
+                    <div class="sdm-chart-pct" style="<?= $aktif === 'tahunan' ? 'font-size:9px;' : '' ?>"><?= (int) $w['pct'] ?>%</div>
                     <div class="sdm-chart-bar" style="height: <?= $heightPct ?>%;"></div>
-                    <div class="sdm-chart-lbl"><?= esc($w['label']) ?></div>
+                    <div class="sdm-chart-lbl" style="<?= $aktif === 'tahunan' ? 'font-size:9.5px;' : '' ?>"><?= esc($w['label']) ?></div>
                 </div>
             <?php endforeach; ?>
         </div>
     </div>
 
     <div class="sdm-time-grid" style="margin-bottom: 14px;">
-        <a href="<?= base_url("operator/rekap/export-pdf?bulan={$month}&tahun={$year}{$qParam}") ?>" class="sdm-btn-soft-green">
+        <a href="<?= base_url("operator/rekap/export-pdf?{$exportQuery}{$qParam}") ?>" class="sdm-btn-soft-green">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>
             </svg>
             PDF
         </a>
-        <a href="<?= base_url("operator/rekap/export-excel?bulan={$month}&tahun={$year}{$qParam}") ?>" class="sdm-btn-soft-green">
+        <a href="<?= base_url("operator/rekap/export-excel?{$exportQuery}{$qParam}") ?>" class="sdm-btn-soft-green">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>
             </svg>

@@ -10,53 +10,55 @@ class JadwalPiketSeeder extends Seeder
     {
         $now = date('Y-m-d H:i:s');
 
-        $data = [
-            // Ahmad Fauzi: Piket Pagi Senin, Piket Istirahat Rabu
-            [
-                'id_guru'      => 1,
-                'hari'         => 'Senin',
-                'jenis_piket'  => 'piket_pagi',
-                'created_at'   => $now,
-                'updated_at'   => $now,
-            ],
-            [
-                'id_guru'      => 1,
-                'hari'         => 'Rabu',
-                'jenis_piket'  => 'piket_istirahat',
-                'created_at'   => $now,
-                'updated_at'   => $now,
-            ],
-            // Siti Nurhaliza: Piket Pagi Selasa, Piket Pagi Kamis
-            [
-                'id_guru'      => 2,
-                'hari'         => 'Selasa',
-                'jenis_piket'  => 'piket_pagi',
-                'created_at'   => $now,
-                'updated_at'   => $now,
-            ],
-            [
-                'id_guru'      => 2,
-                'hari'         => 'Kamis',
-                'jenis_piket'  => 'piket_pagi',
-                'created_at'   => $now,
-                'updated_at'   => $now,
-            ],
-            // Budi Santoso: Piket Pagi Rabu, Piket Istirahat Jumat
-            [
-                'id_guru'      => 3,
-                'hari'         => 'Rabu',
-                'jenis_piket'  => 'piket_pagi',
-                'created_at'   => $now,
-                'updated_at'   => $now,
-            ],
-            [
-                'id_guru'      => 3,
-                'hari'         => 'Jumat',
-                'jenis_piket'  => 'piket_istirahat',
-                'created_at'   => $now,
-                'updated_at'   => $now,
-            ],
+        $rows = [
+            // Piket Pagi di Gerbang Depan (TP 2026/2027)
+            [4,  'Senin',  'piket_pagi'],      // Putri Alawiyah Aswari Lbs, S.Pd
+            [5,  'Senin',  'piket_pagi'],      // Sutan Parlindungan, S.Pd
+            [6,  'Senin',  'piket_pagi'],      // Siti Maryam Ritongga, S.Pd
+            [7,  'Senin',  'piket_pagi'],      // Jermina Siregar, SE
+            [8,  'Selasa', 'piket_pagi'],      // Rana Salsabila Nst, S.Pd
+            [9,  'Selasa', 'piket_pagi'],      // Qadri Maulida Marbun, S.Pd
+            [10, 'Selasa', 'piket_pagi'],      // Maisarah, S.Pd.I
+            [11, 'Selasa', 'piket_pagi'],      // Firman Matondang, SH
+            [7,  'Rabu',   'piket_pagi'],      // Jermina Siregar, SE
+            [12, 'Rabu',   'piket_pagi'],      // Mawarni, S.Pd
+            [5,  'Rabu',   'piket_pagi'],      // Sutan Parlindungan, S.Pd
+            [13, 'Rabu',   'piket_pagi'],      // Anggi Al Ridha Lubis, S.Si
+            [14, 'Kamis',  'piket_pagi'],      // Atun Rosdiati, S.Pd
+            [15, 'Kamis',  'piket_pagi'],      // Rusmaliyah, S.Pd.I
+            [12, 'Kamis',  'piket_pagi'],      // Mawarni, S.Pd
+            [10, 'Kamis',  'piket_pagi'],      // Maisarah, S.Pd.I
+            [11, 'Jumat',  'piket_pagi'],      // Firman Matondang, SH
+            [6,  'Jumat',  'piket_pagi'],      // Siti Maryam Ritongga, S.Pd
+            [8,  'Jumat',  'piket_pagi'],      // Rana Salsabila Nst, S.Pd
+            [9,  'Jumat',  'piket_pagi'],      // Qadri Maulida Marbun, S.Pd
+            [14, 'Sabtu',  'piket_pagi'],      // Atun Rosdiati, S.Pd
+            [4,  'Sabtu',  'piket_pagi'],      // Putri Alawiyah Aswari Lbs, S.Pd
+            [13, 'Sabtu',  'piket_pagi'],      // Anggi Al Ridha Lubis, S.Si
+            [15, 'Sabtu',  'piket_pagi'],      // Rusmaliyah, S.Pd.I
+
+            // Piket Istirahat di Tangga (TP 2026/2027)
+            [5,  'Senin',  'piket_istirahat'], // Sutan Parlindungan, S.Pd
+            [12, 'Senin',  'piket_istirahat'], // Mawarni, S.Pd
+            [10, 'Selasa', 'piket_istirahat'], // Maisarah, S.Pd.I
+            [15, 'Selasa', 'piket_istirahat'], // Rusmaliyah, S.Pd.I
+            [11, 'Rabu',   'piket_istirahat'], // Firman Matondang, SH
+            [5,  'Rabu',   'piket_istirahat'], // Sutan Parlindungan, S.Pd
+            [11, 'Kamis',  'piket_istirahat'], // Firman Matondang, SH
+            [13, 'Kamis',  'piket_istirahat'], // Anggi Al Ridha Lubis, S.Si
+            [15, 'Jumat',  'piket_istirahat'], // Rusmaliyah, S.Pd.I
+            [7,  'Jumat',  'piket_istirahat'], // Jermina Siregar, SE
+            [10, 'Sabtu',  'piket_istirahat'], // Maisarah, S.Pd.I
+            [12, 'Sabtu',  'piket_istirahat'], // Mawarni, S.Pd
         ];
+
+        $data = array_map(static fn ($r) => [
+            'id_guru'     => $r[0],
+            'hari'        => $r[1],
+            'jenis_piket' => $r[2],
+            'created_at'  => $now,
+            'updated_at'  => $now,
+        ], $rows);
 
         $this->db->table('jadwal_piket')->insertBatch($data);
     }

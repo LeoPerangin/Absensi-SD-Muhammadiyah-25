@@ -2,10 +2,13 @@
 
 <?= $this->section('content') ?>
 <div class="sdm-login-hero">
-    <div class="sdm-logo-circle">SM</div>
-    <h1 class="sdm-login-title">Absensi Guru</h1>
-    <p class="sdm-login-sub">SD Muhammadiyah 25 Medan</p>
-    <p class="sdm-login-tag">Sistem Presensi &amp; Kelola Piket</p>
+    <div class="sdm-login-hero-bg" aria-hidden="true"></div>
+    <div class="sdm-login-hero-content">
+        <div class="sdm-logo-circle">SM</div>
+        <h1 class="sdm-login-title">Absensi Guru</h1>
+        <p class="sdm-login-sub">SD Muhammadiyah 25 Medan</p>
+        <p class="sdm-login-tag">Sistem Presensi &amp; Kelola Piket</p>
+    </div>
 </div>
 
 <div class="sdm-login-sheet">

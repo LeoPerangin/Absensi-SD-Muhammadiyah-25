@@ -10,9 +10,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= base_url('assets/css/custom.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/custom.css?v=2') ?>">
 </head>
-<body>
+<body class="<?= esc($bodyClass ?? '') ?>">
+<?php if (($bodyClass ?? '') === 'sdm-login-page'): ?>
+<div class="sdm-login-bg-stage" aria-hidden="true">
+    <div class="sdm-login-bg-img"></div>
+    <div class="sdm-login-bg-overlay"></div>
+</div>
+<?php endif; ?>
 <div class="sdm-shell <?= ! empty($darkShell) ? 'sdm-shell-dark' : '' ?>">
     <?= $this->renderSection('content') ?>
 </div>

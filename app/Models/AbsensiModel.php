@@ -166,10 +166,36 @@ class AbsensiModel extends Model
     }
 
     /**
-     * Grafik kehadiran untuk periode mingguan (Sen-Sab), bulanan (W1-W4), atau tahunan (Jan-Des).
+     * Grafik kehadiran untuk periode harian (per status), mingguan (Sen-Sab), bulanan (W1-W4), atau tahunan (Jan-Des).
      */
     public function getAttendanceChartByPeriod(string $periode, string $startDate, string $endDate, int $totalGuru): array
     {
+        if ($periode === 'harian') {
+            $statuses = ['Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa'];
+            $counts   = array_fill_keys($statuses, 0);
+
+            if ($totalGuru > 0) {
+                $records = $this->select('status')
+                    ->where('tanggal', $startDate)
+                    ->findAll();
+
+                foreach ($records as $rec) {
+                    $st = $rec['status'] ?? '';
+                    if (isset($counts[$st])) {
+                        $counts[$st]++;
+                    }
+                }
+            }
+
+            $chart = [];
+            foreach ($statuses as $st) {
+                $pct     = $totalGuru > 0 ? (int) min(100, round(($counts[$st] / $totalGuru) * 100)) : 0;
+                $chart[] = ['label' => $st, 'pct' => $pct];
+            }
+
+            return $chart;
+        }
+
         if ($periode === 'mingguan') {
             $dayLabels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
             $buckets   = [];

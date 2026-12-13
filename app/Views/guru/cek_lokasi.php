@@ -111,6 +111,7 @@
     const schoolLng = <?= json_encode((float) $aturan['longitude_sekolah']) ?>;
     const radiusMeter = <?= json_encode((int) $aturan['radius_meter']) ?>;
     const alreadyAbsen = <?= json_encode((bool) $absenHariIni) ?>;
+    const bypassGeofence = <?= json_encode((bool) ($bypassGeofence ?? false)) ?>;
 
     const titleEl = document.getElementById('geo-title');
     const subEl   = document.getElementById('geo-subtitle');
@@ -143,6 +144,19 @@
         const res = await App.validateLocation(schoolLat, schoolLng, radiusMeter);
 
         if (res.error) {
+            if (bypassGeofence) {
+                currentCoords = { lat: schoolLat, lng: schoolLng, jarak: 0 };
+                updateMapDot(schoolLat, schoolLng);
+                titleEl.textContent = 'Mode tes bebas lokasi aktif';
+                subEl.textContent = 'GPS tidak tersedia — koordinat diset ke lokasi sekolah untuk testing';
+                pillEl.className = 'sdm-pill sdm-pill-green';
+                pillEl.textContent = 'Mode Tes';
+                iconEl.style.background = '#E4F6EC';
+                iconEl.style.color = '#136B3D';
+                btnGo.disabled = alreadyAbsen;
+                outBox.style.display = 'none';
+                return;
+            }
             titleEl.textContent = 'Lokasi belum tersedia';
             subEl.textContent = res.error;
             pillEl.className = 'sdm-pill sdm-pill-red';
@@ -162,6 +176,15 @@
             subEl.textContent = `Jarak dari sekolah: ${res.jarak} m (maks ${radiusMeter} m)`;
             pillEl.className = 'sdm-pill sdm-pill-green';
             pillEl.textContent = 'Valid';
+            iconEl.style.background = '#E4F6EC';
+            iconEl.style.color = '#136B3D';
+            btnGo.disabled = alreadyAbsen;
+            outBox.style.display = 'none';
+        } else if (bypassGeofence) {
+            titleEl.textContent = 'Mode tes bebas lokasi aktif';
+            subEl.textContent = `Jarak aktual: ${res.jarak} m (batas radius ${radiusMeter} m dilewati sementara)`;
+            pillEl.className = 'sdm-pill sdm-pill-green';
+            pillEl.textContent = 'Mode Tes';
             iconEl.style.background = '#E4F6EC';
             iconEl.style.color = '#136B3D';
             btnGo.disabled = alreadyAbsen;

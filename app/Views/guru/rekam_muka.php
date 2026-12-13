@@ -213,6 +213,8 @@ $pageHead = $isEnroll ? 'Daftarkan wajah' : 'Rekam muka';
                 oval.classList.remove('state-scanning');
                 oval.classList.add('state-verified');
                 badge.classList.add('show');
+                video.style.display = 'none';
+                canvas.style.display = 'block';
                 titleEl.style.color = '#4ADE80';
                 titleEl.textContent = 'Wajah terverifikasi';
                 subEl.textContent = res.message || 'Verifikasi berhasil.';

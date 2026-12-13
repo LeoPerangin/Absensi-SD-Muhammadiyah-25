@@ -37,8 +37,8 @@ class AturanAbsensiModel extends Model
             'jam_masuk_normal'  => '07:00:00',
             'jam_pulang'        => '14:00:00',
             'toleransi_menit'   => 0,
-            'latitude_sekolah'  => 3.58720000,
-            'longitude_sekolah' => 98.68670000,
+            'latitude_sekolah'  => 3.6256,
+            'longitude_sekolah' => 98.698,
             'radius_meter'      => 50,
         ];
     }

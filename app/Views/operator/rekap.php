@@ -23,16 +23,19 @@
     $aktif  = $periode ?? 'bulanan';
     ?>
 
-    <!-- Pilihan Periode: Mingguan, Bulanan, Tahunan -->
-    <div class="sdm-segment" style="margin-bottom: 12px;">
-        <a href="<?= base_url("operator/rekap?periode=mingguan&tanggal={$tanggalRef}{$qParam}") ?>" class="sdm-segment-btn <?= $aktif === 'mingguan' ? 'active' : '' ?>" style="text-align:center; text-decoration:none; display:flex; align-items:center; justify-content:center;">Mingguan</a>
-        <a href="<?= base_url("operator/rekap?periode=bulanan&bulan={$month}&tahun={$year}{$qParam}") ?>" class="sdm-segment-btn <?= $aktif === 'bulanan' ? 'active' : '' ?>" style="text-align:center; text-decoration:none; display:flex; align-items:center; justify-content:center;">Bulanan</a>
-        <a href="<?= base_url("operator/rekap?periode=tahunan&tahun={$year}{$qParam}") ?>" class="sdm-segment-btn <?= $aktif === 'tahunan' ? 'active' : '' ?>" style="text-align:center; text-decoration:none; display:flex; align-items:center; justify-content:center;">Tahunan</a>
+    <!-- Pilihan Periode: Harian, Mingguan, Bulanan, Tahunan -->
+    <div class="sdm-segment" style="margin-bottom: 12px; grid-template-columns: repeat(4, 1fr);">
+        <a href="<?= base_url("operator/rekap?periode=harian&tanggal={$tanggalRef}{$qParam}") ?>" class="sdm-segment-btn <?= $aktif === 'harian' ? 'active' : '' ?>" style="padding:9px 4px; font-size:12px; text-align:center; text-decoration:none; display:flex; align-items:center; justify-content:center;">Harian</a>
+        <a href="<?= base_url("operator/rekap?periode=mingguan&tanggal={$tanggalRef}{$qParam}") ?>" class="sdm-segment-btn <?= $aktif === 'mingguan' ? 'active' : '' ?>" style="padding:9px 4px; font-size:12px; text-align:center; text-decoration:none; display:flex; align-items:center; justify-content:center;">Mingguan</a>
+        <a href="<?= base_url("operator/rekap?periode=bulanan&bulan={$month}&tahun={$year}{$qParam}") ?>" class="sdm-segment-btn <?= $aktif === 'bulanan' ? 'active' : '' ?>" style="padding:9px 4px; font-size:12px; text-align:center; text-decoration:none; display:flex; align-items:center; justify-content:center;">Bulanan</a>
+        <a href="<?= base_url("operator/rekap?periode=tahunan&tahun={$year}{$qParam}") ?>" class="sdm-segment-btn <?= $aktif === 'tahunan' ? 'active' : '' ?>" style="padding:9px 4px; font-size:12px; text-align:center; text-decoration:none; display:flex; align-items:center; justify-content:center;">Tahunan</a>
     </div>
 
-    <form action="<?= base_url('operator/rekap') ?>" method="get" class="sdm-card" style="display:flex; gap:8px; align-items:center; padding:12px;">
+    <form action="<?= base_url('operator/rekap') ?>" method="get" class="sdm-card" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px;">
         <input type="hidden" name="periode" value="<?= esc($aktif) ?>">
-        <?php if ($aktif === 'mingguan'): ?>
+        <?php if ($aktif === 'harian'): ?>
+            <input type="date" name="tanggal" class="sdm-input" value="<?= esc($tanggalRef) ?>" onchange="this.form.submit()" style="flex:0 0 138px;" aria-label="Tanggal rekap harian">
+        <?php elseif ($aktif === 'mingguan'): ?>
             <input type="hidden" name="tanggal" value="<?= esc($tanggalRef) ?>">
         <?php elseif ($aktif === 'bulanan'): ?>
             <input type="hidden" name="bulan" value="<?= (int) $month ?>">
@@ -40,7 +43,7 @@
         <?php else: ?>
             <input type="hidden" name="tahun" value="<?= (int) $year ?>">
         <?php endif; ?>
-        <input type="text" name="q" class="sdm-input" value="<?= esc($search ?? '') ?>" placeholder="Cari nama atau NIP guru..." style="flex:1;">
+        <input type="text" name="q" class="sdm-input" value="<?= esc($search ?? '') ?>" placeholder="Cari nama atau NIP guru..." style="flex:1; min-width:140px;">
         <button type="submit" class="sdm-btn-primary" style="width:auto; padding:0 14px; height:40px;">Cari</button>
     </form>
 
@@ -97,8 +100,22 @@
                     <tr><td colspan="5" style="text-align:center; color:var(--sdm-muted);">Belum ada data guru.</td></tr>
                 <?php else: ?>
                     <?php foreach ($rekap as $r): ?>
+                        <?php $dailyInfo = $dailyWaktuMap[$r['id_guru']] ?? null; ?>
                         <tr>
-                            <td><?= esc($r['nama_lengkap']) ?></td>
+                            <td>
+                                <?= esc($r['nama_lengkap']) ?>
+                                <?php if ($aktif === 'harian'): ?>
+                                    <div style="font-size:11px; color:var(--sdm-muted); margin-top:2px;">
+                                        <?php if (! empty($dailyInfo['waktu_masuk'])): ?>
+                                            Masuk: <?= esc(substr($dailyInfo['waktu_masuk'], 0, 5)) ?> WIB
+                                        <?php elseif (! empty($dailyInfo['status'])): ?>
+                                            Status: <?= esc($dailyInfo['status']) ?>
+                                        <?php else: ?>
+                                            Belum absen
+                                        <?php endif; ?>
+                                    </div>
+                                <?php endif; ?>
+                            </td>
                             <td class="num" style="color:var(--sdm-green);"><?= (int) $r['hadir'] ?></td>
                             <td class="num" style="color:var(--sdm-amber-text);"><?= (int) $r['terlambat'] ?></td>
                             <td class="num" style="color:var(--sdm-blue-text);"><?= (int) $r['izin'] ?></td>

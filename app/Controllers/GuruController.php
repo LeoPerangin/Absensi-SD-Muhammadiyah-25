@@ -56,11 +56,12 @@ class GuruController extends BaseController
         $absenHariIni = (new AbsensiModel())->getTodayByGuru((int) $guru['id_guru'], date('Y-m-d'));
 
         return view('guru/cek_lokasi', [
-            'title'        => 'Cek Lokasi — Absensi SD Muhammadiyah 25',
-            'activeNav'    => 'absen',
-            'guru'         => $guru,
-            'aturan'       => $aturan,
-            'absenHariIni' => $absenHariIni,
+            'title'          => 'Cek Lokasi — Absensi SD Muhammadiyah 25',
+            'activeNav'      => 'absen',
+            'guru'           => $guru,
+            'aturan'         => $aturan,
+            'absenHariIni'   => $absenHariIni,
+            'bypassGeofence' => $this->isGeofenceBypassEnabled(),
         ]);
     }
 
@@ -96,16 +97,10 @@ class GuruController extends BaseController
             return $guru;
         }
 
-        $payload = $this->request->getJSON(true) ?: $this->request->getPost();
-        $lat     = isset($payload['latitude']) ? (float) $payload['latitude'] : 0.0;
-        $lng     = isset($payload['longitude']) ? (float) $payload['longitude'] : 0.0;
-
-        if ($lat === 0.0 && $lng === 0.0) {
-            return $this->response->setStatusCode(422)->setJSON([
-                'status'  => 'error',
-                'message' => 'Koordinat GPS tidak valid. Silakan ulangi cek lokasi.',
-            ]);
-        }
+        $payload        = $this->request->getJSON(true) ?: $this->request->getPost();
+        $lat            = isset($payload['latitude']) ? (float) $payload['latitude'] : 0.0;
+        $lng            = isset($payload['longitude']) ? (float) $payload['longitude'] : 0.0;
+        $bypassGeofence = $this->isGeofenceBypassEnabled();
 
         $aturanModel  = new AturanAbsensiModel();
         $absensiModel = new AbsensiModel();
@@ -114,6 +109,18 @@ class GuruController extends BaseController
 
         $aturan = $aturanModel->getActive();
         $today  = date('Y-m-d');
+
+        if ($lat === 0.0 && $lng === 0.0) {
+            if ($bypassGeofence) {
+                $lat = (float) $aturan['latitude_sekolah'];
+                $lng = (float) $aturan['longitude_sekolah'];
+            } else {
+                return $this->response->setStatusCode(422)->setJSON([
+                    'status'  => 'error',
+                    'message' => 'Koordinat GPS tidak valid. Silakan ulangi cek lokasi.',
+                ]);
+            }
+        }
 
         if ($absensiModel->getTodayByGuru((int) $guru['id_guru'], $today)) {
             return $this->response->setStatusCode(409)->setJSON([
@@ -130,7 +137,7 @@ class GuruController extends BaseController
             (int) $aturan['radius_meter']
         );
 
-        if (! $geo['valid']) {
+        if (! $bypassGeofence && ! $geo['valid']) {
             return $this->response->setStatusCode(422)->setJSON([
                 'status'  => 'error',
                 'message' => "Lokasi Anda berada di luar radius sekolah ({$geo['jarak']} m / maks {$aturan['radius_meter']} m).",
@@ -414,6 +421,11 @@ class GuruController extends BaseController
         }
 
         return redirect()->to('/guru/profil')->with('success', 'Kata sandi berhasil diperbarui.');
+    }
+
+    private function isGeofenceBypassEnabled(): bool
+    {
+        return filter_var(env('app.bypassGeofence', false), FILTER_VALIDATE_BOOLEAN);
     }
 
     private function requireGuru(bool $isJson = false)

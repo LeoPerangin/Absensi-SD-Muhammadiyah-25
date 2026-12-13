@@ -544,7 +544,7 @@ class OperatorController extends BaseController
     private function buildRecapData(): array
     {
         $periodeGet = (string) ($this->request->getGet('periode') ?: 'bulanan');
-        $periode    = in_array($periodeGet, ['mingguan', 'bulanan', 'tahunan'], true) ? $periodeGet : 'bulanan';
+        $periode    = in_array($periodeGet, ['harian', 'mingguan', 'bulanan', 'tahunan'], true) ? $periodeGet : 'bulanan';
         $search     = trim((string) $this->request->getGet('q'));
         [$month, $year] = $this->resolveMonthYear();
         $tanggalRef = (string) ($this->request->getGet('tanggal') ?: date('Y-m-d'));
@@ -552,7 +552,17 @@ class OperatorController extends BaseController
             $tanggalRef = date('Y-m-d');
         }
 
-        if ($periode === 'mingguan') {
+        if ($periode === 'harian') {
+            $startDate    = $tanggalRef;
+            $endDate      = $tanggalRef;
+            $prevTgl      = date('Y-m-d', strtotime('-1 day', strtotime($tanggalRef)));
+            $nextTgl      = date('Y-m-d', strtotime('+1 day', strtotime($tanggalRef)));
+            $periodeLabel = format_tanggal_id($tanggalRef, true);
+            $prevQuery    = "periode=harian&tanggal={$prevTgl}";
+            $nextQuery    = "periode=harian&tanggal={$nextTgl}";
+            $exportQuery  = "periode=harian&tanggal={$tanggalRef}";
+            $fileTag      = 'Harian_' . str_replace('-', '', $tanggalRef);
+        } elseif ($periode === 'mingguan') {
             $refTs      = strtotime($tanggalRef);
             $dow        = (int) date('N', $refTs); // 1 (Mon) .. 7 (Sun)
             $mondayTs   = strtotime('-' . ($dow - 1) . ' days', $refTs);
@@ -594,31 +604,43 @@ class OperatorController extends BaseController
         $totalGuru    = count($rekap);
         $chart        = $absensiModel->getAttendanceChartByPeriod($periode, $startDate, $endDate, $totalGuru);
 
+        $dailyWaktuMap = [];
+        if ($periode === 'harian') {
+            foreach ($absensiModel->getDailyTeacherStatuses($tanggalRef) as $row) {
+                $dailyWaktuMap[$row['id_guru']] = [
+                    'waktu_masuk' => $row['waktu_masuk'] ?? null,
+                    'status'      => $row['status'] ?? null,
+                ];
+            }
+        }
+
         $totalHadirTerlambat = 0;
         $totalEntries        = 0;
         foreach ($rekap as $r) {
             $totalHadirTerlambat += $r['hadir'] + $r['terlambat'];
             $totalEntries        += $r['hadir'] + $r['terlambat'] + $r['izin'] + $r['sakit'] + $r['alpa'];
         }
-        $overallPct = $totalEntries > 0 ? (int) round(($totalHadirTerlambat / $totalEntries) * 100) : 0;
+        $denominator = $periode === 'harian' ? max($totalGuru, $totalEntries) : $totalEntries;
+        $overallPct  = $denominator > 0 ? (int) round(($totalHadirTerlambat / $denominator) * 100) : 0;
 
         return [
-            'periode'      => $periode,
-            'tanggalRef'   => $tanggalRef,
-            'month'        => $month,
-            'year'         => $year,
-            'search'       => $search,
-            'startDate'    => $startDate,
-            'endDate'      => $endDate,
-            'periodeLabel' => $periodeLabel,
-            'bulanLabel'   => $periodeLabel,
-            'prevQuery'    => $prevQuery,
-            'nextQuery'    => $nextQuery,
-            'exportQuery'  => $exportQuery,
-            'fileTag'      => $fileTag,
-            'rekap'        => $rekap,
-            'chart'        => $chart,
-            'overallPct'   => $overallPct,
+            'periode'       => $periode,
+            'tanggalRef'    => $tanggalRef,
+            'month'         => $month,
+            'year'          => $year,
+            'search'        => $search,
+            'startDate'     => $startDate,
+            'endDate'       => $endDate,
+            'periodeLabel'  => $periodeLabel,
+            'bulanLabel'    => $periodeLabel,
+            'prevQuery'     => $prevQuery,
+            'nextQuery'     => $nextQuery,
+            'exportQuery'   => $exportQuery,
+            'fileTag'       => $fileTag,
+            'rekap'         => $rekap,
+            'dailyWaktuMap' => $dailyWaktuMap,
+            'chart'         => $chart,
+            'overallPct'    => $overallPct,
         ];
     }
 

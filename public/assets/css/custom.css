@@ -811,6 +811,12 @@ body.sdm-login-page .sdm-shell {
     transform: scaleX(-1);
 }
 
+.sdm-oval-wrap canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .sdm-scan-line {
     position: absolute;
     left: 10%;
